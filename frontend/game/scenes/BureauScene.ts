@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import type { BureauEventBridge } from "@/game/events/bureauBridge";
 import { registerInspectorAnimations } from "@/game/player/animationRegistry";
 import { PlayerController } from "@/game/player/PlayerController";
 import {
@@ -10,6 +11,7 @@ import {
   PROP_IMAGES,
   TILE_IMAGES,
 } from "@/game/world/assetManifest";
+import { NPC_PLACEMENTS } from "@/game/world/departments";
 import {
   getRoomAtWorldPos,
   getWallTileKey,
@@ -23,7 +25,6 @@ import {
   TILE_SIZE,
   WORLD_HEIGHT,
   WORLD_WIDTH,
-  type InteractablePoint,
 } from "@/game/world/bureauLayout";
 
 export interface BureauHudSnapshot {
@@ -34,9 +35,8 @@ export interface BureauHudSnapshot {
   nearbyLabel: string | null;
 }
 
-export interface BureauSceneCallbacks {
-  onHudUpdate?: (snapshot: BureauHudSnapshot) => void;
-  onInteract?: (point: InteractablePoint) => void;
+export interface BureauSceneInitData {
+  bridge?: BureauEventBridge;
   isLocked?: () => boolean;
 }
 
@@ -50,17 +50,18 @@ export class BureauScene extends Phaser.Scene {
   private walls?: Phaser.Physics.Arcade.StaticGroup;
   private propColliders?: Phaser.Physics.Arcade.StaticGroup;
   private lanternGlows: Phaser.GameObjects.Rectangle[] = [];
+  private terminalBeacons: Phaser.GameObjects.Arc[] = [];
   private reducedMotion = false;
   private pulseTime = 0;
   private lastHudEmit = 0;
-  private callbacks: BureauSceneCallbacks = {};
+  private initData: BureauSceneInitData = {};
 
   constructor() {
     super({ key: "BureauScene" });
   }
 
-  init(data?: BureauSceneCallbacks): void {
-    this.callbacks = data || {};
+  init(data?: BureauSceneInitData): void {
+    this.initData = data || {};
   }
 
   preload(): void {
@@ -95,6 +96,7 @@ export class BureauScene extends Phaser.Scene {
     this.buildWalls();
     this.buildRoomLabelsAndLighting();
     this.buildProps();
+    this.buildNpcsAndBeacons();
 
     registerInspectorAnimations(this);
     this.player = new PlayerController(this, PLAYER_SPAWN.x, PLAYER_SPAWN.y);
@@ -110,7 +112,7 @@ export class BureauScene extends Phaser.Scene {
       this,
       INTERACTABLE_POINTS,
       (ev: InteractionEvent) => {
-        this.callbacks.onInteract?.(ev.point);
+        this.initData.bridge?.emit("interaction:open", { point: ev.point });
       }
     );
 
@@ -125,23 +127,28 @@ export class BureauScene extends Phaser.Scene {
       this.interactions?.destroy();
       this.player?.destroy();
       this.lanternGlows = [];
+      this.terminalBeacons = [];
     });
 
     this.emitHud(true);
   }
 
   update(_time: number, delta: number): void {
-    const locked = this.callbacks.isLocked?.() ?? false;
+    const locked = this.initData.isLocked?.() ?? false;
     this.player?.update(locked);
     if (this.player) {
       this.interactions?.update(this.player.sprite.x, this.player.sprite.y, locked);
     }
 
-    if (!this.reducedMotion && this.lanternGlows.length > 0) {
+    if (!this.reducedMotion && (this.lanternGlows.length > 0 || this.terminalBeacons.length > 0)) {
       this.pulseTime += delta * 0.0022;
       for (let i = 0; i < this.lanternGlows.length; i++) {
         this.lanternGlows[i].alpha =
           0.11 + Math.sin(this.pulseTime + i * 1.1) * 0.035;
+      }
+      for (let i = 0; i < this.terminalBeacons.length; i++) {
+        this.terminalBeacons[i].alpha =
+          0.35 + Math.sin(this.pulseTime * 1.6 + i) * 0.18;
       }
     }
 
@@ -302,14 +309,45 @@ export class BureauScene extends Phaser.Scene {
     }
   }
 
+  private buildNpcsAndBeacons(): void {
+    // Non-blocking lightweight idle staff NPCs
+    for (const npc of NPC_PLACEMENTS) {
+      if (!this.anims.exists(npc.animKey)) {
+        this.anims.create({
+          key: npc.animKey,
+          frames: this.anims.generateFrameNumbers(npc.textureKey, {
+            frames: [0, 1, 2, 3],
+          }),
+          frameRate: 3,
+          repeat: -1,
+        });
+      }
+      const sprite = this.add
+        .sprite(npc.x, npc.y, npc.textureKey, 0)
+        .setOrigin(0.5, 1.0);
+      sprite.setDepth(npc.y - 4);
+      sprite.play(npc.animKey);
+    }
+
+    // Subtle colored terminal interaction markers on floor in front of terminals
+    for (const pt of INTERACTABLE_POINTS) {
+      const color = pt.beaconColor ?? 0xc99a4b;
+      const ring = this.add
+        .circle(pt.x, pt.y + 8, 12, color, 0.16)
+        .setStrokeStyle(2, color, 0.65)
+        .setDepth(-40);
+      this.terminalBeacons.push(ring);
+    }
+  }
+
   private emitHud(force: boolean): void {
-    if (!this.player || !this.callbacks.onHudUpdate) return;
+    if (!this.player || !this.initData.bridge) return;
     const now = performance.now();
     if (!force && now - this.lastHudEmit < 120) return;
     this.lastHudEmit = now;
 
     const room = getRoomAtWorldPos(this.player.sprite.x, this.player.sprite.y);
-    this.callbacks.onHudUpdate({
+    this.initData.bridge.emit("hud:update", {
       roomLabel: room ? room.label : "Bureau",
       roomSubtitle: room ? room.subtitle : "Sarvam AI Inspection Bureau",
       playerX: Math.round(this.player.sprite.x),

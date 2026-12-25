@@ -49,6 +49,30 @@ export const CHARACTER_SHEETS: SpriteSheetAsset[] = [
     frameWidth: INSPECTOR_FRAME_WIDTH,
     frameHeight: INSPECTOR_FRAME_HEIGHT,
   },
+  {
+    key: "npc_receptionist_idle",
+    url: "/assets/characters/npc_receptionist_idle.png",
+    frameWidth: INSPECTOR_FRAME_WIDTH,
+    frameHeight: INSPECTOR_FRAME_HEIGHT,
+  },
+  {
+    key: "npc_bulbul_head_idle",
+    url: "/assets/characters/npc_bulbul_head_idle.png",
+    frameWidth: INSPECTOR_FRAME_WIDTH,
+    frameHeight: INSPECTOR_FRAME_HEIGHT,
+  },
+  {
+    key: "npc_analyst_idle",
+    url: "/assets/characters/npc_analyst_idle.png",
+    frameWidth: INSPECTOR_FRAME_WIDTH,
+    frameHeight: INSPECTOR_FRAME_HEIGHT,
+  },
+  {
+    key: "npc_engineer_idle",
+    url: "/assets/characters/npc_engineer_idle.png",
+    frameWidth: INSPECTOR_FRAME_WIDTH,
+    frameHeight: INSPECTOR_FRAME_HEIGHT,
+  },
 ];
 
 export const TILE_IMAGES: ImageAsset[] = [

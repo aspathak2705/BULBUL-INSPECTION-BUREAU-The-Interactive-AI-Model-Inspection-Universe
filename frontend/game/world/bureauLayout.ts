@@ -52,14 +52,23 @@ export interface PropPlacement {
   scale?: number;
 }
 
+import {
+  DEPARTMENT_IDS,
+  type DepartmentId,
+  type InteractionKind,
+} from "@/game/world/departments";
+
 export interface InteractablePoint {
   id: string;
+  kind: InteractionKind;
+  departmentId?: DepartmentId;
   label: string;
   roomLabel: string;
   description: string;
   x: number;
   y: number;
   radius: number;
+  beaconColor?: number;
 }
 
 export const ROOM_ZONES: RoomZone[] = [
@@ -475,43 +484,54 @@ export const PROP_PLACEMENTS: PropPlacement[] = [
 export const INTERACTABLE_POINTS: InteractablePoint[] = [
   {
     id: "reception_desk",
+    kind: "reception",
     label: "Reception Desk",
     roomLabel: "Reception & Atrium",
     description:
       "Welcome, Chief AI Inspector. Proceed north through the corridor to inspect Bulbul Breaker, EmotionOS, and Prosody Studio.",
     x: 19.8 * 32,
     y: 18.9 * 32,
-    radius: 68,
+    radius: 72,
+    beaconColor: 0xc99a4b,
   },
   {
     id: "bulbul_breaker_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.BULBUL_BREAKER,
     label: "Bulbul Breaker Terminal",
     roomLabel: "Bulbul Breaker",
     description:
-      "Adversarial & edge-case voice testing station. Workflow terminal will be connected in Stage 2/3.",
+      "Adversarial & edge-case voice testing station.",
     x: 6.5 * 32,
     y: 5.2 * 32,
-    radius: 66,
+    radius: 72,
+    beaconColor: 0xc4543f,
   },
   {
     id: "emotion_os_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.EMOTION_OS,
     label: "EmotionOS Booth",
     roomLabel: "EmotionOS",
     description:
-      "Emotional expression listening booth. Workflow terminal will be connected in Stage 2/3.",
+      "Emotional expression listening booth.",
     x: 20.0 * 32,
     y: 5.2 * 32,
-    radius: 66,
+    radius: 72,
+    beaconColor: 0xd67c9c,
   },
   {
     id: "prosody_studio_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.PROSODY_STUDIO,
     label: "Prosody Studio Console",
     roomLabel: "Prosody Studio",
     description:
-      "Pace, pitch, loudness, and pause inspection console. Workflow terminal will be connected in Stage 2/3.",
+      "Pace, pitch, loudness, and pause inspection console.",
     x: 33.0 * 32,
     y: 5.2 * 32,
-    radius: 66,
+    radius: 72,
+    beaconColor: 0x5ca4a9,
   },
 ];
 

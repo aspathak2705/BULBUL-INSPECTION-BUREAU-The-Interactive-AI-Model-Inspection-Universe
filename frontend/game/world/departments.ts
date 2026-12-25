@@ -1,0 +1,175 @@
+/**
+ * Stable Bureau department identifiers and metadata.
+ * Single source of truth shared between Phaser interactables and React UI.
+ */
+
+export const DEPARTMENT_IDS = {
+  BULBUL_BREAKER: "bulbul_breaker",
+  EMOTION_OS: "emotionos",
+  PROSODY_STUDIO: "prosody_studio",
+} as const;
+
+export type DepartmentId = (typeof DEPARTMENT_IDS)[keyof typeof DEPARTMENT_IDS];
+
+export type InteractionKind = "reception" | "department";
+
+export interface DepartmentSpec {
+  id: DepartmentId;
+  title: string;
+  shortLabel: string;
+  leadName: string;
+  leadRole: string;
+  portraitUrl: string;
+  beaconColor: number;
+  purpose: string;
+  locationHint: string;
+  presets: Array<{ id: string; label: string; sample: string }>;
+}
+
+export const DEPARTMENTS: Record<DepartmentId, DepartmentSpec> = {
+  [DEPARTMENT_IDS.BULBUL_BREAKER]: {
+    id: DEPARTMENT_IDS.BULBUL_BREAKER,
+    title: "Bulbul Breaker",
+    shortLabel: "BREAKER",
+    leadName: "Dr. Mei Takahashi",
+    leadRole: "Adversarial Voice Testing Lead",
+    portraitUrl: "/assets/portraits/bulbul_head.png",
+    beaconColor: 0xc4543f, // restrained vermilion
+    purpose:
+      "Inspect Bulbul V4 Pro using difficult inputs, numbers, abbreviations, tongue-twisters, and code-mixed edge cases.",
+    locationHint: "North-West Wing · Light Wood Floor",
+    presets: [
+      {
+        id: "nums-currency",
+        label: "Numbers & Currency",
+        sample: "Order #48291 totals ₹14,750.50 due on 26/12/2026 at 09:45 IST.",
+      },
+      {
+        id: "acronyms-tech",
+        label: "Acronyms & Technical Terms",
+        sample: "HTTP/2 TLS handshake timed out on gRPC endpoint api.sarvam.ai/v2.",
+      },
+      {
+        id: "code-mixed",
+        label: "Code-Mixed Stress",
+        sample: "Aaj ka Bulbul V4 Pro benchmark check complete hua — please WAV artifact review karo.",
+      },
+    ],
+  },
+  [DEPARTMENT_IDS.EMOTION_OS]: {
+    id: DEPARTMENT_IDS.EMOTION_OS,
+    title: "EmotionOS",
+    shortLabel: "EMOTION",
+    leadName: "Aiko Watanabe",
+    leadRole: "Emotion Research Lead",
+    portraitUrl: "/assets/portraits/analyst.png",
+    beaconColor: 0xd67c9c, // sakura rose
+    purpose:
+      "Inspect how intended emotional expression is conveyed in generated speech. Separates requested tags from human listening review.",
+    locationHint: "North-Center Wing · Tatami Floor",
+    presets: [
+      {
+        id: "calm-reassure",
+        label: "Calm & Reassuring",
+        sample: "Take your time. Everything in your inspection dossier is safely saved.",
+      },
+      {
+        id: "urgent-alert",
+        label: "Urgent Notice",
+        sample: "Attention! API latency just crossed 2,000 milliseconds on the live route.",
+      },
+      {
+        id: "warm-welcome",
+        label: "Warm Welcome",
+        sample: "Good morning, Chief Inspector! It is wonderful to see you at the Bureau today.",
+      },
+    ],
+  },
+  [DEPARTMENT_IDS.PROSODY_STUDIO]: {
+    id: DEPARTMENT_IDS.PROSODY_STUDIO,
+    title: "Prosody Studio",
+    shortLabel: "PROSODY",
+    leadName: "Kenji Sato",
+    leadRole: "Acoustic & Prosody Lead",
+    portraitUrl: "/assets/portraits/engineer.png",
+    beaconColor: 0x5ca4a9, // calm teal
+    purpose:
+      "Inspect speaking pace, rhythm, pauses, and acoustic characteristics. Clearly separates requested parameters from measured output.",
+    locationHint: "North-East Wing · Dark Walnut Floor",
+    presets: [
+      {
+        id: "slow-clear",
+        label: "Slow & Measured",
+        sample: "First, verify the request ID. Next, play back the stored waveform carefully.",
+      },
+      {
+        id: "fast-briefing",
+        label: "Brisk Briefing",
+        sample: "Seven products verified, zero key leaks, SQLite integrity OK, ready for review.",
+      },
+      {
+        id: "pause-cadence",
+        label: "Pause Cadence",
+        sample: "Observe closely... pause after each clause... then record what the evidence shows.",
+      },
+    ],
+  },
+};
+
+export const RECEPTION_INFO = {
+  title: "Reception Desk",
+  roomLabel: "Reception & Atrium",
+  staffName: "Hana Kobayashi",
+  staffRole: "Bureau Receptionist",
+  portraitUrl: "/assets/portraits/receptionist.png",
+  greeting:
+    "Welcome to the Sarvam AI Inspection Bureau, Chief Inspector. Walk north through the Main Corridor to visit all three voice inspection departments.",
+};
+
+export interface NpcPlacement {
+  id: string;
+  textureKey: string;
+  animKey: string;
+  name: string;
+  x: number;
+  y: number;
+}
+
+/**
+ * Lightweight, non-blocking idle NPC placements positioned behind/beside desks
+ * so player paths, doorways, and terminal prompts remain completely unobstructed.
+ */
+export const NPC_PLACEMENTS: NpcPlacement[] = [
+  {
+    id: "npc_receptionist",
+    textureKey: "npc_receptionist_idle",
+    animKey: "npc-receptionist-idle",
+    name: "Hana Kobayashi",
+    x: 21.9 * 32,
+    y: 18.5 * 32,
+  },
+  {
+    id: "npc_bulbul_head",
+    textureKey: "npc_bulbul_head_idle",
+    animKey: "npc-bulbul-head-idle",
+    name: "Dr. Mei Takahashi",
+    x: 8.6 * 32,
+    y: 4.9 * 32,
+  },
+  {
+    id: "npc_analyst",
+    textureKey: "npc_analyst_idle",
+    animKey: "npc-analyst-idle",
+    name: "Aiko Watanabe",
+    x: 22.0 * 32,
+    y: 4.9 * 32,
+  },
+  {
+    id: "npc_engineer",
+    textureKey: "npc_engineer_idle",
+    animKey: "npc-engineer-idle",
+    name: "Kenji Sato",
+    x: 35.1 * 32,
+    y: 4.9 * 32,
+  },
+];

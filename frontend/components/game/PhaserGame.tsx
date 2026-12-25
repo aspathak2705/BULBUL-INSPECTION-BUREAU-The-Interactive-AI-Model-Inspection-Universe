@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DepartmentTerminal } from "@/components/inspection/DepartmentTerminal";
+import { BureauEventBridge } from "@/game/events/bureauBridge";
 import type { BureauHudSnapshot } from "@/game/scenes/BureauScene";
 import type { InteractablePoint } from "@/game/world/bureauLayout";
 
 export function PhaserGame() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dialogOpenRef = useRef(false);
+  const bridgeRef = useRef<BureauEventBridge | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [hud, setHud] = useState<BureauHudSnapshot>({
@@ -16,32 +19,42 @@ export function PhaserGame() {
     playerY: 704,
     nearbyLabel: null,
   });
-  const [activeDialog, setActiveDialog] = useState<InteractablePoint | null>(null);
+  const [activePoint, setActivePoint] = useState<InteractablePoint | null>(null);
 
   useEffect(() => {
-    dialogOpenRef.current = activeDialog !== null;
-  }, [activeDialog]);
+    dialogOpenRef.current = activePoint !== null;
+  }, [activePoint]);
 
   useEffect(() => {
-    if (!activeDialog) return;
+    if (!activePoint) return;
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === "Escape") {
-        setActiveDialog(null);
+        setActivePoint(null);
+        bridgeRef.current?.emit("interaction:close", undefined);
+        containerRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeDialog]);
+  }, [activePoint]);
 
   useEffect(() => {
     let cancelled = false;
     let gameInstance: import("phaser").Game | null = null;
+    const bridge = new BureauEventBridge();
+    bridgeRef.current = bridge;
+
+    const unsubHud = bridge.on("hud:update", (snapshot) => {
+      if (!cancelled) setHud(snapshot);
+    });
+    const unsubOpen = bridge.on("interaction:open", ({ point }) => {
+      if (!cancelled) setActivePoint(point);
+    });
 
     async function mountGame() {
       const container = containerRef.current;
       if (!container) return;
 
-      // Prevent duplicate canvases during React StrictMode remounts
       container.innerHTML = "";
 
       try {
@@ -54,16 +67,10 @@ export function PhaserGame() {
         if (cancelled || !containerRef.current) return;
 
         const config = createBureauGameConfig(containerRef.current);
-        // Disable auto-start on default scene list so we pass callbacks cleanly
         config.scene = [];
         gameInstance = new Phaser.Game(config);
         gameInstance.scene.add("BureauScene", BureauScene, true, {
-          onHudUpdate: (snapshot: BureauHudSnapshot) => {
-            if (!cancelled) setHud(snapshot);
-          },
-          onInteract: (point: InteractablePoint) => {
-            if (!cancelled) setActiveDialog(point);
-          },
+          bridge,
           isLocked: () => dialogOpenRef.current,
         });
         setStatus("ready");
@@ -81,6 +88,10 @@ export function PhaserGame() {
 
     return () => {
       cancelled = true;
+      unsubHud();
+      unsubOpen();
+      bridge.clear();
+      bridgeRef.current = null;
       if (gameInstance) {
         gameInstance.destroy(true);
         gameInstance = null;
@@ -90,6 +101,12 @@ export function PhaserGame() {
       }
     };
   }, []);
+
+  function handleCloseTerminal() {
+    setActivePoint(null);
+    bridgeRef.current?.emit("interaction:close", undefined);
+    containerRef.current?.focus();
+  }
 
   return (
     <div className="game-frame" aria-label="Phaser 3 Bureau viewport">
@@ -119,31 +136,12 @@ export function PhaserGame() {
           onClick={() => containerRef.current?.focus()}
         />
 
-        {activeDialog && (
-          <div
-            className="dialog-overlay"
-            role="dialog"
-            aria-modal="false"
-            aria-label={activeDialog.label}
-          >
-            <div className="dialog-card">
-              <div className="result-header">
-                <span className="pixel-label">{activeDialog.roomLabel}</span>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => setActiveDialog(null)}
-                >
-                  Close (Esc)
-                </button>
-              </div>
-              <h3 className="panel-title" style={{ marginBottom: "0.35rem" }}>
-                {activeDialog.label}
-              </h3>
-              <p className="result-message" style={{ marginTop: 0 }}>
-                {activeDialog.description}
-              </p>
-            </div>
+        {activePoint && (
+          <div className="dialog-overlay">
+            <DepartmentTerminal
+              point={activePoint}
+              onClose={handleCloseTerminal}
+            />
           </div>
         )}
       </div>

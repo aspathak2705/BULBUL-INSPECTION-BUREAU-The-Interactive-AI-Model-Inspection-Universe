@@ -242,6 +242,82 @@ code {
   gap: 0.5rem;
 }
 
+.terminal-card {
+  width: 100%;
+  max-width: 680px;
+  background: rgba(30, 22, 16, 0.97);
+  border: 2px solid var(--brass);
+  padding: 0.9rem 1.1rem;
+  pointer-events: auto;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.terminal-bulbul_breaker {
+  border-color: var(--vermilion);
+}
+
+.terminal-emotionos {
+  border-color: #d67c9c;
+}
+
+.terminal-prosody_studio {
+  border-color: #5ca4a9;
+}
+
+.terminal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.terminal-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.terminal-portrait {
+  width: 48px;
+  height: 58px;
+  object-fit: contain;
+  background: var(--timber-elevated);
+  border: 1px solid var(--shoji-border);
+  padding: 2px;
+  image-rendering: pixelated;
+}
+
+.terminal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dept-directory {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.5rem;
+}
+
+.dept-dir-item {
+  background: var(--timber-elevated);
+  border: 1px solid var(--shoji-border);
+  padding: 0.45rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.terminal-footer {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .status-pill {
   font-family: var(--font-mono), monospace;
   font-size: 0.75rem;
