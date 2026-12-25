@@ -10,6 +10,7 @@ export const DEPARTMENT_IDS = {
   DOCUMENT_INTELLIGENCE: "document_intelligence",
   DICTATE_DIVISION: "dictate_division",
   TOKEN_FACTORY_LAB: "token_factory_lab",
+  CONTENT_STUDIO: "content_studio",
 } as const;
 
 export type DepartmentId = (typeof DEPARTMENT_IDS)[keyof typeof DEPARTMENT_IDS];
@@ -156,6 +157,19 @@ export const DEPARTMENTS: Record<DepartmentId, DepartmentSpec> = {
     locationHint: "Far-East Wing · Beyond Document Intelligence · Walnut Floor",
     presets: [],
   },
+  [DEPARTMENT_IDS.CONTENT_STUDIO]: {
+    id: DEPARTMENT_IDS.CONTENT_STUDIO,
+    title: "Content Studio",
+    shortLabel: "DUBBING",
+    leadName: "Mayura Tanaka",
+    leadRole: "Multilingual Dubbing Director",
+    portraitUrl: "/assets/portraits/dubbing.png",
+    beaconColor: 0xd97706, // warm amber studio lamp
+    purpose:
+      "Dub saved Bureau audio evidence into multiple Indian languages using the official Sarvam Content Studio / Dubbing API.",
+    locationHint: "Far South-East Wing · East of Dictate Division · Tatami Floor",
+    presets: [],
+  },
 };
 
 export const RECEPTION_INFO = {
@@ -237,5 +251,13 @@ export const NPC_PLACEMENTS: NpcPlacement[] = [
     name: "Dr. Akira Nakamura",
     x: 61.5 * 32,
     y: 5.7 * 32,
+  },
+  {
+    id: "npc_dubbing",
+    textureKey: "npc_dubbing_idle",
+    animKey: "npc-dubbing-idle",
+    name: "Mayura Tanaka",
+    x: 61.2 * 32,
+    y: 20.7 * 32,
   },
 ];

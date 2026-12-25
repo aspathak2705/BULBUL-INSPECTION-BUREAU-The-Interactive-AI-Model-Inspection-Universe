@@ -164,6 +164,18 @@ export const ROOM_ZONES: RoomZone[] = [
     signX: 59.5 * TILE_SIZE,
     signY: 10.5 * TILE_SIZE,
   },
+  {
+    id: "content_studio",
+    label: "Content Studio",
+    subtitle: "Sarvam Dubbing · Multilingual Evidence Dubbing",
+    tx: 54,
+    ty: 18,
+    tw: 11,
+    th: 7,
+    floorKey: "floor_tatami_framed",
+    signX: 59.5 * TILE_SIZE,
+    signY: 18.6 * TILE_SIZE,
+  },
 ];
 
 /** Check whether tile (tx, ty) is a solid wall tile. */
@@ -180,19 +192,16 @@ export function isWallTile(tx: number, ty: number): boolean {
     return !(inEastCorridorDoor || inDictateDoor);
   }
 
-  // Separator wall at tx=53 between Document Intelligence and Token Factory Lab
+  // Separator wall at tx=53 between Document Intelligence/Token Factory Lab
+  // and Dictate Division/Content Studio
   if (tx === 53) {
     const inLabDoor = ty >= 11 && ty <= 13;
-    return !inLabDoor;
+    const inDubbingDoor = ty >= 19 && ty <= 21;
+    return !(inLabDoor || inDubbingDoor);
   }
 
   // Solid divider south of Document Intelligence & Token Factory Lab
   if (tx >= 40 && ty === 17) {
-    return true;
-  }
-
-  // Unused sealed corner south-east of Dictate Division
-  if (tx >= 53 && ty >= 18) {
     return true;
   }
 
@@ -683,6 +692,33 @@ export const PROP_PLACEMENTS: PropPlacement[] = [
     y: 14.0 * 32,
     collider: { width: 18, height: 12, offsetY: -4 },
   },
+
+  // ---- CONTENT STUDIO / DUBBING (tx: 54..64, ty: 18..24) ----
+  { key: "whiteboard", x: 56.5 * 32, y: 18 * 32 + 12, isWallDecor: true },
+  {
+    key: "desk_triple_breaker",
+    x: 59.0 * 32,
+    y: 21.0 * 32,
+    collider: { width: 78, height: 24, offsetY: -6 },
+  },
+  {
+    key: "server_tower",
+    x: 63.4 * 32,
+    y: 19.8 * 32,
+    collider: { width: 28, height: 20, offsetY: -4 },
+  },
+  {
+    key: "plant_bamboo",
+    x: 63.4 * 32,
+    y: 23.6 * 32,
+    collider: { width: 22, height: 14, offsetY: -4 },
+  },
+  {
+    key: "floor_lantern",
+    x: 55.2 * 32,
+    y: 23.2 * 32,
+    collider: { width: 18, height: 12, offsetY: -4 },
+  },
 ];
 
 export const INTERACTABLE_POINTS: InteractablePoint[] = [
@@ -775,6 +811,19 @@ export const INTERACTABLE_POINTS: InteractablePoint[] = [
     y: 6.2 * 32,
     radius: 78,
     beaconColor: 0x8b7ae0,
+  },
+  {
+    id: "content_studio_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.CONTENT_STUDIO,
+    label: "Dubbing Studio Console",
+    roomLabel: "Content Studio",
+    description:
+      "Dub saved Bureau audio evidence into Indian languages with Sarvam Content Studio.",
+    x: 59.0 * 32,
+    y: 21.4 * 32,
+    radius: 78,
+    beaconColor: 0xd97706,
   },
 ];
 

@@ -27,7 +27,15 @@ class Settings(BaseSettings):
     sarvam_vision_model: str = "sarvam-vision-v1"
     sarvam_request_timeout_seconds: float = 90.0
     sarvam_vision_poll_timeout_seconds: float = 30.0
+    sarvam_dubbing_poll_timeout_seconds: float = 120.0
     max_upload_file_bytes: int = 10 * 1024 * 1024  # 10 MB
+    max_dubbing_export_bytes: int = 50 * 1024 * 1024  # 50 MB
+
+    # Voice Agents (Samvaad) dashboard configuration — optional until agent is created
+    sarvam_voice_agent_org_id: str = ""
+    sarvam_voice_agent_workspace_id: str = ""
+    sarvam_voice_agent_app_id: str = ""
+    bureau_voice_agent_tool_token: str = ""
 
     database_url: str = "sqlite:///./bureau.db"
     bureau_database_url: str = ""
@@ -65,6 +73,10 @@ class Settings(BaseSettings):
     @property
     def documents_dir(self) -> Path:
         return self.storage_root / "documents"
+
+    @property
+    def dubbing_dir(self) -> Path:
+        return self.storage_root / "dubbing"
 
     @property
     def has_sarvam_key(self) -> bool:

@@ -74,9 +74,13 @@ def test_catalog_starts_implemented_not_live_verified(tmp_path: Path) -> None:
     res = client.get("/api/v1/catalog/products")
     assert res.status_code == 200
     products = res.json()
-    assert len(products) == 9
+    assert len(products) == 11
     assert all(p["live_verified"] is False for p in products)
-    assert all(p["status"] == "IMPLEMENTED" for p in products)
+    for p in products:
+        if p["product_key"] == "voice_agents":
+            assert p["status"] == "BLOCKED"
+        else:
+            assert p["status"] == "IMPLEMENTED"
 
 
 def test_saaras_transcribe_computes_wer_and_persists(tmp_path: Path) -> None:

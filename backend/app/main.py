@@ -9,23 +9,28 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.day2_routes import day2_router
 from app.api.phase_b_routes import phase_b_router
 from app.api.phase_c_routes import phase_c_router
+from app.api.phase_d_routes import phase_d_router
+from app.api.phase_e_routes import phase_e_router
 from app.api.routes import router
 from app.api.stage3_routes import stage3_router
 from app.core.config import Settings, get_settings
 from app.core.database import init_db
 from app.integrations.sarvam.client import SarvamBulbulClient
 from app.integrations.sarvam.dictate import SarvamDictateClient
+from app.integrations.sarvam.dubbing import SarvamDubbingClient
 from app.integrations.sarvam.saaras import SarvamSaarasClient
 from app.integrations.sarvam.token_factory import SarvamTokenFactoryClient
 from app.integrations.sarvam.translate import SarvamTranslateClient
 from app.integrations.sarvam.vision import SarvamVisionClient
 from app.repositories.case_repo import CaseRepository
+from app.repositories.dubbing_repo import DubbingRepository
 from app.repositories.execution_repo import ExecutionRepository
 from app.repositories.inspection_repo import InspectionRepository
 from app.services.department_inspection_service import DepartmentInspectionService
 from app.services.inspection.decision_classification import DecisionClassificationService
 from app.services.inspection.dictate_evaluation import DictateEvaluationService
 from app.services.inspection.document_inspection import DocumentInspectionService
+from app.services.inspection.dubbing_service import DubbingService
 from app.services.inspection.evidence_analysis import EvidenceAnalysisService
 from app.services.inspection.speech_evaluation import SpeechEvaluationService
 from app.services.inspection.token_factory_service import TokenFactoryService
@@ -42,6 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         resolved_settings.audio_dir.mkdir(parents=True, exist_ok=True)
         resolved_settings.evidence_dir.mkdir(parents=True, exist_ok=True)
         resolved_settings.documents_dir.mkdir(parents=True, exist_ok=True)
+        resolved_settings.dubbing_dir.mkdir(parents=True, exist_ok=True)
         yield
 
     app = FastAPI(
@@ -72,13 +78,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings.audio_dir.mkdir(parents=True, exist_ok=True)
     resolved_settings.evidence_dir.mkdir(parents=True, exist_ok=True)
     resolved_settings.documents_dir.mkdir(parents=True, exist_ok=True)
+    resolved_settings.dubbing_dir.mkdir(parents=True, exist_ok=True)
 
     repo = InspectionRepository(resolved_settings.sqlite_path)
     case_repo = CaseRepository(resolved_settings.sqlite_path)
     exec_repo = ExecutionRepository(resolved_settings.sqlite_path)
+    dubbing_repo = DubbingRepository(resolved_settings.sqlite_path)
     sarvam_client = SarvamBulbulClient(resolved_settings)
     saaras_client = SarvamSaarasClient(resolved_settings)
     dictate_client = SarvamDictateClient(resolved_settings)
+    dubbing_client = SarvamDubbingClient(resolved_settings)
     translate_client = SarvamTranslateClient(resolved_settings)
     token_factory_client = SarvamTokenFactoryClient(resolved_settings)
     vision_client = SarvamVisionClient(resolved_settings)
@@ -140,12 +149,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         exec_repo=exec_repo,
         tf_client=token_factory_client,
     )
+    app.state.dubbing_repo = dubbing_repo
+    app.state.dubbing_service = DubbingService(
+        settings=resolved_settings,
+        inspection_repo=repo,
+        exec_repo=exec_repo,
+        dubbing_repo=dubbing_repo,
+        dubbing_client=dubbing_client,
+    )
 
     app.include_router(router)
     app.include_router(day2_router)
     app.include_router(stage3_router)
     app.include_router(phase_b_router)
     app.include_router(phase_c_router)
+    app.include_router(phase_d_router)
+    app.include_router(phase_e_router)
     return app
 
 

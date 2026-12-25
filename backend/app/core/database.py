@@ -101,6 +101,45 @@ CREATE INDEX IF NOT EXISTS idx_prod_exec_created_at ON product_executions(create
 CREATE INDEX IF NOT EXISTS idx_prod_exec_inspection_id ON product_executions(inspection_id);
 CREATE INDEX IF NOT EXISTS idx_prod_exec_product_key ON product_executions(product_key);
 CREATE INDEX IF NOT EXISTS idx_doc_artifacts_inspection_id ON document_artifacts(inspection_id);
+
+CREATE TABLE IF NOT EXISTS dubbing_jobs (
+    id TEXT PRIMARY KEY,
+    job_id TEXT,
+    case_id TEXT,
+    inspection_id TEXT,
+    execution_id TEXT,
+    source_audio_id TEXT,
+    source_filename TEXT NOT NULL,
+    source_storage_path TEXT NOT NULL,
+    source_duration_seconds REAL,
+    source_language_code TEXT NOT NULL,
+    target_language_codes_json TEXT NOT NULL,
+    export_options_json TEXT NOT NULL,
+    voice_cloning INTEGER NOT NULL DEFAULT 1,
+    editor_flow INTEGER NOT NULL DEFAULT 0,
+    register TEXT,
+    pace_preset TEXT,
+    status TEXT NOT NULL,
+    current_step TEXT,
+    current_step_label TEXT,
+    progress INTEGER NOT NULL DEFAULT 0,
+    exports_json TEXT NOT NULL,
+    downloaded_exports_json TEXT NOT NULL,
+    api_request_id TEXT,
+    error_code TEXT,
+    error_message TEXT,
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE SET NULL,
+    FOREIGN KEY (inspection_id) REFERENCES inspections(id) ON DELETE SET NULL,
+    FOREIGN KEY (execution_id) REFERENCES product_executions(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_created_at ON dubbing_jobs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_case_id ON dubbing_jobs(case_id);
+CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_inspection_id ON dubbing_jobs(inspection_id);
+CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_job_id ON dubbing_jobs(job_id);
 """
 
 

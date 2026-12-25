@@ -43,3 +43,4 @@ backend/storage/documents/*
 Thumbs.db
 .vscode/
 .idea/
+tests

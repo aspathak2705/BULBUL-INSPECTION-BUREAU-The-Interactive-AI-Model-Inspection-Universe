@@ -91,6 +91,12 @@ export const CHARACTER_SHEETS: SpriteSheetAsset[] = [
     frameWidth: INSPECTOR_FRAME_WIDTH,
     frameHeight: INSPECTOR_FRAME_HEIGHT,
   },
+  {
+    key: "npc_dubbing_idle",
+    url: "/assets/characters/npc_dubbing_idle.png",
+    frameWidth: INSPECTOR_FRAME_WIDTH,
+    frameHeight: INSPECTOR_FRAME_HEIGHT,
+  },
 ];
 
 export const TILE_IMAGES: ImageAsset[] = [

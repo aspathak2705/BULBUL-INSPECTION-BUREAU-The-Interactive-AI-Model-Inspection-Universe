@@ -373,3 +373,122 @@ export async function compareTokenFactoryWith105b(payload: {
   if (!res.ok) throw new Error(await parseErrorDetail(res));
   return res.json();
 }
+
+export interface DubbingConfig {
+  supported_target_languages: string[];
+  rate_inr_per_minute_per_language: number;
+  editor_flow_default: boolean;
+  pricing_note: string;
+}
+
+export interface DubbingSource {
+  inspection_id: string;
+  case_id: string | null;
+  department_id: string | null;
+  audio_id: string | null;
+  filename: string;
+  mime_type: string;
+  file_size_bytes: number;
+  duration_seconds: number | null;
+  source_language_code: string;
+  text_preview: string;
+  created_at: string;
+}
+
+export interface DubbingExportDownload {
+  id: string;
+  export_id: string | null;
+  target_language: string;
+  export_type: string;
+  filename: string;
+  content_type: string;
+  file_size_bytes: number;
+  downloaded_at: string;
+}
+
+export interface DubbingJobRecord {
+  id: string;
+  job_id: string | null;
+  case_id: string | null;
+  inspection_id: string | null;
+  execution_id: string | null;
+  source_filename: string;
+  source_duration_seconds: number | null;
+  source_language_code: string;
+  target_language_codes: string[];
+  export_options: string[];
+  voice_cloning: boolean;
+  editor_flow: boolean;
+  status: string;
+  current_step: string | null;
+  current_step_label: string | null;
+  progress: number;
+  exports: Array<{
+    id: string;
+    export_type: string;
+    target_language: string;
+    status: string;
+    is_stale: boolean;
+  }>;
+  downloaded_exports: DubbingExportDownload[];
+  api_request_id: string | null;
+  error_code: string | null;
+  error_message: string | null;
+  duration_ms: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function fetchDubbingConfig(): Promise<DubbingConfig> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/dubbing/config`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function fetchDubbingSources(limit = 25): Promise<DubbingSource[]> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/dubbing/sources?limit=${limit}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function fetchDubbingJobs(caseId?: string): Promise<DubbingJobRecord[]> {
+  const qs = caseId ? `?case_id=${encodeURIComponent(caseId)}` : "";
+  const res = await fetch(`${API_BASE_URL}/api/v1/dubbing/jobs${qs}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function createDubbingJob(payload: {
+  inspection_id: string;
+  target_language_codes: string[];
+  source_language_code?: string;
+  export_options?: string[];
+  voice_cloning?: boolean;
+  case_id?: string;
+}): Promise<DubbingJobRecord> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/dubbing/jobs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function refreshDubbingJob(recordId: string): Promise<DubbingJobRecord> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/dubbing/jobs/${recordId}/refresh`, {
+    method: "POST",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export function getDubbingExportAudioUrl(recordId: string, exportId: string): string {
+  return `${API_BASE_URL}/api/v1/dubbing/jobs/${recordId}/exports/${exportId}/audio`;
+}

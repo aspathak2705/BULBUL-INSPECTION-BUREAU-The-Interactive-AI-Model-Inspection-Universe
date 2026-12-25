@@ -131,6 +131,31 @@ SARVAM_PRODUCT_CATALOG: List[ProductSpec] = [
         "use_case": "Run controlled open-weight model benchmarks and compare side-by-side against Sarvam 105B.",
         "default_status": "IMPLEMENTED",
     },
+    {
+        "product_key": "content_studio",
+        "name": "Content Studio (Dubbing)",
+        "model_id": "dubbing-api",
+        "division": "Multilingual Evidence Dubbing Studio",
+        "endpoint": "POST /dubbing/jobs",
+        "sdk_method": "client.dubbing.{create,upload,start,get_live_status,get_export_status}",
+        "supported_languages": [
+            "en-IN", "hi-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN",
+            "mr-IN", "or-IN", "pa-IN", "ta-IN", "te-IN", "as-IN"
+        ],
+        "use_case": "Dub saved Bureau audio evidence into multiple Indian languages via Sarvam Content Studio.",
+        "default_status": "IMPLEMENTED",
+    },
+    {
+        "product_key": "voice_agents",
+        "name": "Voice Agents (Samvaad)",
+        "model_id": "samvaad-voice-agent",
+        "division": "Bureau Voice Inspector",
+        "endpoint": "Web SDK / Signed WebSocket (Dashboard Agent)",
+        "sdk_method": "@sarvam/voice-agents-embed (not in sarvamai==0.1.54a1)",
+        "supported_languages": ["en-IN", "hi-IN", "Indic languages"],
+        "use_case": "Read-only voice queries over Bureau cases, inspections, documents, and dubbing jobs.",
+        "default_status": "BLOCKED",
+    },
 ]
 
 PRODUCT_SPECS_BY_KEY: Dict[str, ProductSpec] = {
