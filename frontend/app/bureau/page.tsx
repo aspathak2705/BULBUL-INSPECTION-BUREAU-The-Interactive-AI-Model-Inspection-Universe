@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PhaserGame } from "@/components/game/PhaserGame";
-import { BulbulInspector } from "@/components/inspection/BulbulInspector";
+import { BureauWorkspace } from "@/components/inspection/BureauWorkspace";
 
 export default function BureauPage() {
   return (
@@ -8,7 +8,7 @@ export default function BureauPage() {
       <header className="topbar">
         <div>
           <p className="pixel-label">SARVAM AI INSPECTION BUREAU</p>
-          <h1 className="topbar-title">Day 1 Verification Workspace</h1>
+          <h1 className="topbar-title">Day 2 Multi-Product Inspection Workspace</h1>
         </div>
         <Link href="/" className="btn-secondary">
           Back to Boot Screen
@@ -16,7 +16,7 @@ export default function BureauPage() {
       </header>
 
       <PhaserGame />
-      <BulbulInspector />
+      <BureauWorkspace />
     </main>
   );
 }

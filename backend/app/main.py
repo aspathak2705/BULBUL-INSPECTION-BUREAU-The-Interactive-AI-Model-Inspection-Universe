@@ -6,11 +6,22 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.day2_routes import day2_router
 from app.api.routes import router
 from app.core.config import Settings, get_settings
 from app.core.database import init_db
 from app.integrations.sarvam.client import SarvamBulbulClient
+from app.integrations.sarvam.saaras import SarvamSaarasClient
+from app.integrations.sarvam.token_factory import SarvamTokenFactoryClient
+from app.integrations.sarvam.translate import SarvamTranslateClient
+from app.integrations.sarvam.vision import SarvamVisionClient
+from app.repositories.execution_repo import ExecutionRepository
 from app.repositories.inspection_repo import InspectionRepository
+from app.services.inspection.decision_classification import DecisionClassificationService
+from app.services.inspection.document_inspection import DocumentInspectionService
+from app.services.inspection.evidence_analysis import EvidenceAnalysisService
+from app.services.inspection.speech_evaluation import SpeechEvaluationService
+from app.services.inspection.translation_evaluation import TranslationEvaluationService
 from app.services.inspection_service import InspectionService
 
 
@@ -22,11 +33,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         init_db(resolved_settings.sqlite_path)
         resolved_settings.audio_dir.mkdir(parents=True, exist_ok=True)
         resolved_settings.evidence_dir.mkdir(parents=True, exist_ok=True)
+        resolved_settings.documents_dir.mkdir(parents=True, exist_ok=True)
         yield
 
     app = FastAPI(
         title="Sarvam AI Inspection Bureau API",
-        version="0.1.0",
+        version="0.2.0",
         lifespan=lifespan,
     )
 
@@ -51,18 +63,54 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     init_db(resolved_settings.sqlite_path)
     resolved_settings.audio_dir.mkdir(parents=True, exist_ok=True)
     resolved_settings.evidence_dir.mkdir(parents=True, exist_ok=True)
+    resolved_settings.documents_dir.mkdir(parents=True, exist_ok=True)
 
     repo = InspectionRepository(resolved_settings.sqlite_path)
+    exec_repo = ExecutionRepository(resolved_settings.sqlite_path)
     sarvam_client = SarvamBulbulClient(resolved_settings)
+    saaras_client = SarvamSaarasClient(resolved_settings)
+    translate_client = SarvamTranslateClient(resolved_settings)
+    token_factory_client = SarvamTokenFactoryClient(resolved_settings)
+    vision_client = SarvamVisionClient(resolved_settings)
 
     app.state.settings = resolved_settings
+    app.state.execution_repo = exec_repo
     app.state.inspection_service = InspectionService(
         settings=resolved_settings,
         repo=repo,
         sarvam_client=sarvam_client,
     )
+    app.state.speech_service = SpeechEvaluationService(
+        settings=resolved_settings,
+        inspection_repo=repo,
+        exec_repo=exec_repo,
+        saaras_client=saaras_client,
+    )
+    app.state.translation_service = TranslationEvaluationService(
+        settings=resolved_settings,
+        exec_repo=exec_repo,
+        translate_client=translate_client,
+    )
+    app.state.analysis_service = EvidenceAnalysisService(
+        settings=resolved_settings,
+        inspection_repo=repo,
+        exec_repo=exec_repo,
+        token_factory=token_factory_client,
+    )
+    app.state.prism_service = DecisionClassificationService(
+        settings=resolved_settings,
+        inspection_repo=repo,
+        exec_repo=exec_repo,
+        token_factory=token_factory_client,
+    )
+    app.state.vision_service = DocumentInspectionService(
+        settings=resolved_settings,
+        exec_repo=exec_repo,
+        vision_client=vision_client,
+    )
 
     app.include_router(router)
+    app.include_router(day2_router)
     return app
 
 

@@ -44,6 +44,52 @@ CREATE TABLE IF NOT EXISTS api_metadata (
 CREATE INDEX IF NOT EXISTS idx_inspections_created_at ON inspections(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_artifacts_inspection_id ON audio_artifacts(inspection_id);
 CREATE INDEX IF NOT EXISTS idx_metadata_inspection_id ON api_metadata(inspection_id);
+
+CREATE TABLE IF NOT EXISTS product_executions (
+    id TEXT PRIMARY KEY,
+    inspection_id TEXT,
+    product_key TEXT NOT NULL,
+    model_id TEXT NOT NULL,
+    operation TEXT NOT NULL,
+    status TEXT NOT NULL,
+    language_code TEXT,
+    input_ref TEXT,
+    input_payload_json TEXT NOT NULL,
+    output_payload_json TEXT,
+    metrics_json TEXT,
+    evidence_path TEXT,
+    http_status INTEGER,
+    api_request_id TEXT,
+    warnings_json TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    error_code TEXT,
+    error_message TEXT,
+    error_details_json TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (inspection_id) REFERENCES inspections(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS document_artifacts (
+    id TEXT PRIMARY KEY,
+    inspection_id TEXT,
+    execution_id TEXT,
+    original_filename TEXT NOT NULL,
+    storage_path TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    file_size_bytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    job_id TEXT,
+    extracted_text TEXT,
+    extracted_phrases_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (inspection_id) REFERENCES inspections(id) ON DELETE SET NULL,
+    FOREIGN KEY (execution_id) REFERENCES product_executions(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_prod_exec_created_at ON product_executions(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_prod_exec_inspection_id ON product_executions(inspection_id);
+CREATE INDEX IF NOT EXISTS idx_prod_exec_product_key ON product_executions(product_key);
+CREATE INDEX IF NOT EXISTS idx_doc_artifacts_inspection_id ON document_artifacts(inspection_id);
 """
 
 

@@ -68,3 +68,91 @@ export interface InspectionRecordResponse {
   audio_artifact: AudioArtifactResponse | null;
   api_metadata: ApiMetadataResponse | null;
 }
+
+export type ExecutionStatus =
+  | "succeeded"
+  | "blocked"
+  | "failed"
+  | "pending"
+  | "running";
+
+export type CatalogStatus =
+  | "PLANNED"
+  | "IMPLEMENTED"
+  | "LIVE_VERIFIED"
+  | "BLOCKED";
+
+export interface CatalogProduct {
+  product_key: string;
+  name: string;
+  model_id: string;
+  division: string;
+  endpoint: string;
+  sdk_method: string;
+  supported_languages: string[];
+  use_case: string;
+  status: CatalogStatus;
+  live_verified: boolean;
+  last_request_id: string | null;
+  last_duration_ms: number | null;
+  last_error_code: string | null;
+  last_checked_at: string | null;
+}
+
+export interface ProductExecution {
+  id: string;
+  inspection_id: string | null;
+  product_key: string;
+  model_id: string;
+  operation: string;
+  status: ExecutionStatus;
+  language_code: string | null;
+  input_ref: string | null;
+  input_payload: Record<string, unknown>;
+  output_payload: Record<string, unknown> | null;
+  metrics: Record<string, unknown> | null;
+  evidence_path: string | null;
+  http_status: number | null;
+  api_request_id: string | null;
+  warnings: unknown[];
+  duration_ms: number;
+  error_code: string | null;
+  error_message: string | null;
+  error_details: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface TranslationTestCase {
+  id: string;
+  category: string;
+  source_language_code: string;
+  target_language_code: string;
+  text: string;
+}
+
+export interface TranslationCompareResponse {
+  source_text: string;
+  source_language_code: string;
+  target_language_code: string;
+  mayura: ProductExecution;
+  sarvam_translate: ProductExecution;
+}
+
+export interface DocumentArtifact {
+  id: string;
+  inspection_id: string | null;
+  execution_id: string | null;
+  original_filename: string;
+  mime_type: string;
+  file_size_bytes: number;
+  sha256: string;
+  job_id: string | null;
+  extracted_text: string | null;
+  extracted_phrases: string[];
+  created_at: string;
+}
+
+export interface DocumentInspectResponse {
+  document: DocumentArtifact;
+  execution: ProductExecution;
+}

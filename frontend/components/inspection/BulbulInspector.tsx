@@ -35,7 +35,11 @@ function formatStatusLabel(status: IntegrationStatusResponse["status"]): string 
   }
 }
 
-export function BulbulInspector() {
+export interface BulbulInspectorProps {
+  prefill?: { text: string; languageCode?: string; nonce: number } | null;
+}
+
+export function BulbulInspector({ prefill }: BulbulInspectorProps) {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [integration, setIntegration] =
     useState<IntegrationStatusResponse | null>(null);
@@ -78,6 +82,17 @@ export function BulbulInspector() {
   useEffect(() => {
     refreshStatusAndHistory();
   }, []);
+
+  useEffect(() => {
+    if (!prefill) return;
+    setText(prefill.text.slice(0, BULBUL_MAX_TEXT_LENGTH));
+    if (
+      prefill.languageCode &&
+      SUPPORTED_LANGUAGES.some((l) => l.code === prefill.languageCode)
+    ) {
+      setLanguageCode(prefill.languageCode);
+    }
+  }, [prefill]);
 
   useEffect(() => {
     if (

@@ -33,8 +33,10 @@ frontend/.env.local
 *.db-wal
 backend/storage/audio/*
 backend/storage/evidence/*
+backend/storage/documents/*
 !backend/storage/audio/.gitkeep
 !backend/storage/evidence/.gitkeep
+!backend/storage/documents/.gitkeep
 
 # OS / Editor
 .DS_Store

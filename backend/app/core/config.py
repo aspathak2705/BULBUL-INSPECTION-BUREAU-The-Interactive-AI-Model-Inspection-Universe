@@ -19,7 +19,15 @@ class Settings(BaseSettings):
     sarvam_api_key: str = ""
     sarvam_api_base_url: str = "https://api.sarvam.ai"
     sarvam_bulbul_model: str = "bulbul:v4-pro"
+    sarvam_saaras_model: str = "saaras:v4"
+    sarvam_mayura_model: str = "mayura:v1"
+    sarvam_translate_model: str = "sarvam-translate:v1"
+    sarvam_llm_model: str = "sarvam-105b"
+    sarvam_prism_model: str = "sarvam-prism"
+    sarvam_vision_model: str = "sarvam-vision-v1"
     sarvam_request_timeout_seconds: float = 90.0
+    sarvam_vision_poll_timeout_seconds: float = 30.0
+    max_upload_file_bytes: int = 10 * 1024 * 1024  # 10 MB
 
     database_url: str = "sqlite:///./bureau.db"
     bureau_database_url: str = ""
@@ -53,6 +61,10 @@ class Settings(BaseSettings):
     @property
     def evidence_dir(self) -> Path:
         return self.storage_root / "evidence"
+
+    @property
+    def documents_dir(self) -> Path:
+        return self.storage_root / "documents"
 
     @property
     def has_sarvam_key(self) -> bool:

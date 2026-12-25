@@ -6,30 +6,21 @@ A 2D pixel-art adventure game and AI model inspection platform built for the Sar
 
 The Bureau is a modular inspection platform styled as a calm, Japanese-inspired research institution. **Bulbul V4 Pro** (`bulbul:v4-pro`) is the first flagship inspection division. Future divisions (speech recognition, translation, language intelligence) are planned architecture slots only and are **not** implemented yet.
 
-## Current Implementation Status (Day 1)
+## Current Implementation Status (Day 2)
 
-### Implemented
-- Repository foundation, environment templates, and documentation.
-- **Next.js + TypeScript** App Router frontend with landing/boot screen (`/`) and Bureau workspace (`/bureau`).
-- **Phaser 3** client-only mount with pixel-art nearest-neighbor scaling, responsive container, proper teardown, and a minimal verification scene.
-- **FastAPI** backend modular monolith with:
-  - `GET /health`
-  - `GET /api/v1/integrations/sarvam/bulbul/status`
-  - `POST /api/v1/inspections/bulbul/generate`
-  - `GET /api/v1/inspections`
-  - `GET /api/v1/inspections/{inspection_id}`
-  - `GET /api/v1/inspections/{inspection_id}/audio`
-- **Real Sarvam Bulbul V4 Pro SDK adapter** (`sarvamai==0.1.54a1` → `client.text_to_speech.convert`) with strict input validation, bounded timeout (90s default), and explicit handling for missing key, 403 auth, 422 Pro-not-enabled, 429/503/504 availability, and malformed audio responses.
-- **SQLite persistence** for inspection records, audio artifact metadata, and API metadata.
-- **Local filesystem storage** for generated audio under `backend/storage/audio/` (excluded from Git).
-- **Functional Day 1 Inspection Interface** on `/bureau` to run a real generation, play returned audio, and view inspection ID, request ID, warnings, and errors.
+### Implemented & Live-Verified (7/7 Products)
+- **Bulbul V4 Pro** (`bulbul:v4-pro`) — TTS generation, WAV/MP3 artifact persistence, verified Day 1.
+- **Saaras V4** (`saaras:v4`) — Transcribes persisted Bulbul audio, computes documented NFC+punctuation-stripped WER/CER.
+- **Mayura** (`mayura:v1`) — Conversational/code-mixed translation with independent evidence ledger.
+- **Sarvam-Translate** (`sarvam-translate:v1`) — Formal translation compared side-by-side with Mayura.
+- **Sarvam 105B** (`sarvam-105b`) — Bounded evidence analysis separating observed facts from explanations, filtering any unverified evidence IDs.
+- **Sarvam Prism** (`sarvam-prism`) — Decisions API classification (`PASS` / `WARNING` / `FAILURE` / `INCONCLUSIVE`) with returned probabilities and non-calibration caveat.
+- **Sarvam Vision** (`sarvam-vision-v1`) — Document AI parse for validated PDF/PNG/JPEG uploads, extracting usable test phrases for Bulbul.
 
-### Not Implemented Yet (Day 2+)
-- Full title screen, narrative intro, Chief AI Inspector character, controls tutorial.
-- Connected Bureau tilemap, living NPC staff, department rooms, and department heads.
-- EmotionOS, Bulbul Breaker, Voice Passport, Prosody Studio, PronounceIQ, Voice Chaos Lab workflows.
-- Central Inspection Authority dossier generation.
-- Saaras (STT), Mayura (translation), and other non-Bulbul divisions.
+### Not Implemented Yet (Day 3+)
+- Full title screen, opening narrative, Chief AI Inspector character, controls tutorial.
+- Connected Japanese-inspired Bureau tilemap, living NPC staff, department heads.
+- Voice department workflows (EmotionOS, Bulbul Breaker, Voice Passport, Prosody Studio, PronounceIQ, Voice Chaos Lab) inside the playable map.
 
 ## Tech Stack
 

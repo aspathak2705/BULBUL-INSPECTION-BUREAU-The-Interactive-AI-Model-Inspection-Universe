@@ -1,8 +1,14 @@
 import type {
   BulbulGeneratePayload,
+  CatalogProduct,
+  DocumentArtifact,
+  DocumentInspectResponse,
   HealthResponse,
   InspectionRecordResponse,
   IntegrationStatusResponse,
+  ProductExecution,
+  TranslationCompareResponse,
+  TranslationTestCase,
 } from "@/types/inspection";
 
 const API_BASE_URL = (
@@ -70,6 +76,134 @@ export async function fetchRecentInspections(
   limit = 10
 ): Promise<InspectionRecordResponse[]> {
   const res = await fetch(`${API_BASE_URL}/api/v1/inspections?limit=${limit}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function fetchProductCatalog(): Promise<CatalogProduct[]> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/catalog/products`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function fetchExecutions(
+  productKey?: string,
+  inspectionId?: string
+): Promise<ProductExecution[]> {
+  const params = new URLSearchParams();
+  if (productKey) params.set("product_key", productKey);
+  if (inspectionId) params.set("inspection_id", inspectionId);
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  const res = await fetch(`${API_BASE_URL}/api/v1/executions${qs}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function runSaarasTranscribe(
+  inspectionId: string,
+  mode: "transcribe" | "translate" | "verbatim" | "translit" | "codemix" = "transcribe",
+  languageCode?: string
+): Promise<ProductExecution> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/inspections/${inspectionId}/saaras/transcribe`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode, language_code: languageCode || null }),
+    }
+  );
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function fetchTranslationTestCases(): Promise<TranslationTestCase[]> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/translations/test-cases`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function runTranslationCompare(payload: {
+  text: string;
+  source_language_code: string;
+  target_language_code: string;
+  mode: "formal" | "modern-colloquial" | "classic-colloquial" | "code-mixed";
+}): Promise<TranslationCompareResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/translations/compare`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function runEvidenceAnalysis(
+  inspectionId: string
+): Promise<ProductExecution> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/inspections/${inspectionId}/analysis`,
+    { method: "POST" }
+  );
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function runPrismClassify(
+  inspectionId: string
+): Promise<ProductExecution> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/inspections/${inspectionId}/classify`,
+    { method: "POST" }
+  );
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function uploadAndInspectDocument(
+  file: File,
+  language = "en",
+  inspectionId?: string
+): Promise<DocumentInspectResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("language", language);
+  if (inspectionId) form.append("inspection_id", inspectionId);
+  const res = await fetch(`${API_BASE_URL}/api/v1/documents/inspect`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function fetchDocuments(): Promise<DocumentArtifact[]> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/documents`, {
     cache: "no-store",
   });
   if (!res.ok) {
