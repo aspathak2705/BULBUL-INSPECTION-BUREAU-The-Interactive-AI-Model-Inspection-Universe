@@ -803,7 +803,9 @@ export function BureauDivisions({ onSendToBulbul }: BureauDivisionsProps) {
                     <code>{d.mime_type}</code>
                     <span>{d.original_filename}</span>
                     <span className="meta-sub">
-                      {d.extracted_phrases.length} phrases
+                      {d.extracted_text && d.extracted_text.trim().length > 0
+                        ? `${d.extracted_phrases.length} phrases`
+                        : "no text extracted"}
                     </span>
                     <code className="history-id">{d.id.slice(0, 8)}</code>
                   </li>

@@ -124,6 +124,25 @@ class ExecutionRepository:
 
     def has_succeeded_execution(self, product_key: str) -> bool:
         with connect_db(self._db_path) as conn:
+            if product_key == "sarvam_vision":
+                rows = conn.execute(
+                    """
+                    SELECT output_payload_json FROM product_executions
+                    WHERE product_key = ? AND status = 'succeeded'
+                    """,
+                    (product_key,),
+                ).fetchall()
+                for row in rows:
+                    if not row["output_payload_json"]:
+                        continue
+                    try:
+                        payload = json.loads(row["output_payload_json"])
+                    except json.JSONDecodeError:
+                        continue
+                    extracted = payload.get("extracted_text")
+                    if isinstance(extracted, str) and extracted.strip():
+                        return True
+                return False
             row = conn.execute(
                 """
                 SELECT 1 FROM product_executions
