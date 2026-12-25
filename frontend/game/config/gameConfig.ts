@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { BootVerifyScene } from "@/game/scenes/BootVerifyScene";
+import { BureauScene } from "@/game/scenes/BureauScene";
 
 export function createBureauGameConfig(
   parent: HTMLElement
@@ -9,14 +9,21 @@ export function createBureauGameConfig(
     parent,
     width: 640,
     height: 360,
-    backgroundColor: "#261c15",
+    backgroundColor: "#1e1610",
     pixelArt: true,
     antialias: false,
     roundPixels: true,
+    physics: {
+      default: "arcade",
+      arcade: {
+        gravity: { x: 0, y: 0 },
+        debug: false,
+      },
+    },
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
-    scene: [BootVerifyScene],
+    scene: [BureauScene],
   };
 }
