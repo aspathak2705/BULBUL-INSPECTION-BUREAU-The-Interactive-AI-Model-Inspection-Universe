@@ -71,6 +71,10 @@ class SarvamBulbulClient:
         speech_sample_rate: int = 22050,
         output_audio_codec: str = "wav",
         pace: Optional[float] = None,
+        pitch: Optional[float] = None,
+        loudness: Optional[float] = None,
+        temperature: Optional[float] = None,
+        model_override: Optional[str] = None,
     ) -> SarvamCallResult:
         if not self._api_key:
             return SarvamCallResult(
@@ -81,6 +85,7 @@ class SarvamBulbulClient:
                 error_message="SARVAM_API_KEY is not configured on the backend server.",
             )
 
+        effective_model = model_override or self._model
         client = SarvamAI(
             api_subscription_key=self._api_key,
             timeout=self._timeout,
@@ -90,12 +95,18 @@ class SarvamBulbulClient:
             "text": text,
             "language_code": target_language_code,
             "speaker": speaker,
-            "model": self._model,
+            "model": effective_model,
             "speech_sample_rate": speech_sample_rate,
             "output_audio_codec": output_audio_codec,
         }
         if pace is not None:
             kwargs["pace"] = pace
+        if pitch is not None:
+            kwargs["pitch"] = pitch
+        if loudness is not None:
+            kwargs["loudness"] = loudness
+        if temperature is not None:
+            kwargs["temperature"] = temperature
 
         started = time.perf_counter()
         try:

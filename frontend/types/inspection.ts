@@ -65,8 +65,39 @@ export interface InspectionRecordResponse {
   error_code: string | null;
   error_message: string | null;
   created_at: string;
+  case_id?: string | null;
+  department_id?: string | null;
+  evaluation?: Record<string, unknown> | null;
   audio_artifact: AudioArtifactResponse | null;
   api_metadata: ApiMetadataResponse | null;
+}
+
+export type CaseStatus = "registered" | "in_progress" | "completed" | "failed";
+
+export interface CaseRecord {
+  id: string;
+  title: string;
+  description: string | null;
+  model: string;
+  status: CaseStatus;
+  inspection_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DepartmentInspectPayload {
+  case_id: string;
+  text: string;
+  target_language_code: string;
+  speaker: string;
+  speech_sample_rate?: number;
+  output_audio_codec?: "wav" | "mp3";
+  scenario_id?: string;
+  intended_emotion?: string;
+  pace?: number;
+  pitch?: number;
+  loudness?: number;
+  temperature?: number;
 }
 
 export type ExecutionStatus =

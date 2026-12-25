@@ -86,6 +86,17 @@ CREATE TABLE IF NOT EXISTS document_artifacts (
     FOREIGN KEY (execution_id) REFERENCES product_executions(id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS cases (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    description TEXT,
+    model TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_cases_created_at ON cases(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_prod_exec_created_at ON product_executions(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_prod_exec_inspection_id ON product_executions(inspection_id);
 CREATE INDEX IF NOT EXISTS idx_prod_exec_product_key ON product_executions(product_key);
@@ -93,11 +104,28 @@ CREATE INDEX IF NOT EXISTS idx_doc_artifacts_inspection_id ON document_artifacts
 """
 
 
+def _apply_additive_migrations(conn: sqlite3.Connection) -> None:
+    """Safely add Stage 3 columns to existing inspections table if absent."""
+    cols = {
+        row[1]
+        for row in conn.execute("PRAGMA table_info(inspections)").fetchall()
+    }
+    if "case_id" not in cols:
+        conn.execute("ALTER TABLE inspections ADD COLUMN case_id TEXT REFERENCES cases(id) ON DELETE SET NULL;")
+    if "department_id" not in cols:
+        conn.execute("ALTER TABLE inspections ADD COLUMN department_id TEXT;")
+    if "evaluation_json" not in cols:
+        conn.execute("ALTER TABLE inspections ADD COLUMN evaluation_json TEXT;")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_inspections_case_id ON inspections(case_id);")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_inspections_department_id ON inspections(department_id);")
+
+
 def init_db(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(db_path) as conn:
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.executescript(SCHEMA_SQL)
+        _apply_additive_migrations(conn)
         conn.commit()
 
 

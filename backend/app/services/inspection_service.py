@@ -190,6 +190,9 @@ class InspectionService:
             error_code=record["error_code"],
             error_message=record["error_message"],
             created_at=record["created_at"],
+            case_id=record.get("case_id"),
+            department_id=record.get("department_id"),
+            evaluation=record.get("evaluation"),
             audio_artifact=(
                 AudioArtifactResponse(
                     id=art["id"],

@@ -1,6 +1,8 @@
 import type {
   BulbulGeneratePayload,
+  CaseRecord,
   CatalogProduct,
+  DepartmentInspectPayload,
   DocumentArtifact,
   DocumentInspectResponse,
   HealthResponse,
@@ -206,6 +208,50 @@ export async function fetchDocuments(): Promise<DocumentArtifact[]> {
   const res = await fetch(`${API_BASE_URL}/api/v1/documents`, {
     cache: "no-store",
   });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function createCase(payload: {
+  title: string;
+  description?: string;
+  model: string;
+}): Promise<CaseRecord> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/cases`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function fetchCases(limit = 30): Promise<CaseRecord[]> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/cases?limit=${limit}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function runDepartmentInspection(
+  departmentId: "bulbul_breaker" | "emotionos" | "prosody_studio",
+  payload: DepartmentInspectPayload
+): Promise<InspectionRecordResponse> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/departments/${departmentId}/inspect`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
   if (!res.ok) {
     throw new Error(await parseErrorDetail(res));
   }

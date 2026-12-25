@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.day2_routes import day2_router
 from app.api.routes import router
+from app.api.stage3_routes import stage3_router
 from app.core.config import Settings, get_settings
 from app.core.database import init_db
 from app.integrations.sarvam.client import SarvamBulbulClient
@@ -15,8 +16,10 @@ from app.integrations.sarvam.saaras import SarvamSaarasClient
 from app.integrations.sarvam.token_factory import SarvamTokenFactoryClient
 from app.integrations.sarvam.translate import SarvamTranslateClient
 from app.integrations.sarvam.vision import SarvamVisionClient
+from app.repositories.case_repo import CaseRepository
 from app.repositories.execution_repo import ExecutionRepository
 from app.repositories.inspection_repo import InspectionRepository
+from app.services.department_inspection_service import DepartmentInspectionService
 from app.services.inspection.decision_classification import DecisionClassificationService
 from app.services.inspection.document_inspection import DocumentInspectionService
 from app.services.inspection.evidence_analysis import EvidenceAnalysisService
@@ -66,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings.documents_dir.mkdir(parents=True, exist_ok=True)
 
     repo = InspectionRepository(resolved_settings.sqlite_path)
+    case_repo = CaseRepository(resolved_settings.sqlite_path)
     exec_repo = ExecutionRepository(resolved_settings.sqlite_path)
     sarvam_client = SarvamBulbulClient(resolved_settings)
     saaras_client = SarvamSaarasClient(resolved_settings)
@@ -73,11 +77,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     token_factory_client = SarvamTokenFactoryClient(resolved_settings)
     vision_client = SarvamVisionClient(resolved_settings)
 
-    app.state.settings = resolved_settings
-    app.state.execution_repo = exec_repo
-    app.state.inspection_service = InspectionService(
+    inspection_service = InspectionService(
         settings=resolved_settings,
         repo=repo,
+        sarvam_client=sarvam_client,
+    )
+
+    app.state.settings = resolved_settings
+    app.state.case_repo = case_repo
+    app.state.inspection_repo = repo
+    app.state.execution_repo = exec_repo
+    app.state.inspection_service = inspection_service
+    app.state.department_service = DepartmentInspectionService(
+        settings=resolved_settings,
+        case_repo=case_repo,
+        inspection_repo=repo,
+        inspection_service=inspection_service,
         sarvam_client=sarvam_client,
     )
     app.state.speech_service = SpeechEvaluationService(
@@ -111,6 +126,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(router)
     app.include_router(day2_router)
+    app.include_router(stage3_router)
     return app
 
 

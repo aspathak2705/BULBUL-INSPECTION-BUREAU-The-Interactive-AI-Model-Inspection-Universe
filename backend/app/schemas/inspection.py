@@ -138,5 +138,8 @@ class InspectionRecordResponse(BaseModel):
     error_code: Optional[str] = None
     error_message: Optional[str] = None
     created_at: str
+    case_id: Optional[str] = None
+    department_id: Optional[str] = None
+    evaluation: Optional[Dict[str, Any]] = None
     audio_artifact: Optional[AudioArtifactResponse] = None
     api_metadata: Optional[ApiMetadataResponse] = None

@@ -33,6 +33,9 @@ class InspectionRepository:
         duration_ms: int,
         error_details: Optional[Dict[str, Any]],
         artifact: Optional[Dict[str, Any]] = None,
+        case_id: Optional[str] = None,
+        department_id: Optional[str] = None,
+        evaluation: Optional[Dict[str, Any]] = None,
     ) -> None:
         with connect_db(self._db_path) as conn:
             conn.execute(
@@ -40,8 +43,8 @@ class InspectionRepository:
                 INSERT INTO inspections (
                     id, model, status, text, target_language_code, speaker,
                     generation_settings_json, api_request_id, error_code,
-                    error_message, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    error_message, created_at, case_id, department_id, evaluation_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     inspection_id,
@@ -55,6 +58,11 @@ class InspectionRepository:
                     error_code,
                     error_message,
                     created_at,
+                    case_id,
+                    department_id,
+                    json.dumps(evaluation, ensure_ascii=False)
+                    if evaluation is not None
+                    else None,
                 ),
             )
             conn.execute(
@@ -113,6 +121,14 @@ class InspectionRepository:
             ).fetchall()
             return [self._hydrate(conn, row) for row in rows]
 
+    def list_by_case(self, case_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        with connect_db(self._db_path) as conn:
+            rows = conn.execute(
+                "SELECT * FROM inspections WHERE case_id = ? ORDER BY created_at DESC LIMIT ?",
+                (case_id, limit),
+            ).fetchall()
+            return [self._hydrate(conn, row) for row in rows]
+
     def get_audio_artifact(self, inspection_id: str) -> Optional[Dict[str, Any]]:
         with connect_db(self._db_path) as conn:
             row = conn.execute(
@@ -160,6 +176,13 @@ class InspectionRepository:
             "error_code": row["error_code"],
             "error_message": row["error_message"],
             "created_at": row["created_at"],
+            "case_id": row["case_id"] if "case_id" in row.keys() else None,
+            "department_id": row["department_id"] if "department_id" in row.keys() else None,
+            "evaluation": (
+                json.loads(row["evaluation_json"])
+                if "evaluation_json" in row.keys() and row["evaluation_json"]
+                else None
+            ),
             "audio_artifact": dict(art_row) if art_row is not None else None,
             "api_metadata": (
                 {
