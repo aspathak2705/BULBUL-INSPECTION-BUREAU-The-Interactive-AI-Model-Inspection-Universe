@@ -1,15 +1,16 @@
 """Bounded backend verification tests (Day 1).
 
 No real external API calls are made here; tests verify schema validation,
-SQLite persistence, error-status mapping, and safe audio serving.
+SQLite persistence, SDK adapter error mapping, and safe audio serving.
 """
 
 import base64
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import httpx
 from fastapi.testclient import TestClient
+from sarvamai.core.api_error import ApiError
 
 from app.core.config import Settings
 from app.main import create_app
@@ -20,7 +21,7 @@ def _make_client(tmp_path: Path, api_key: str = "") -> TestClient:
         sarvam_api_key=api_key,
         sarvam_api_base_url="https://api.sarvam.ai",
         sarvam_bulbul_model="bulbul:v4-pro",
-        database_url=f"sqlite:///{tmp_path / 'test.db'}",
+        bureau_database_url=f"sqlite:///{tmp_path / 'test.db'}",
         storage_path=str(tmp_path / "storage"),
         frontend_url="http://localhost:3000",
     )
@@ -107,14 +108,13 @@ def test_validation_rejects_incompatible_speaker_language(tmp_path: Path) -> Non
 
 def test_sarvam_422_maps_to_blocked_pro_restricted(tmp_path: Path) -> None:
     client = _make_client(tmp_path, api_key="test-key")
-    fake_response = httpx.Response(
+    mock_sdk = MagicMock()
+    mock_sdk.text_to_speech.convert.side_effect = ApiError(
         status_code=422,
-        json={"error": {"message": "Pro access not enabled"}, "request_id": "req-422"},
+        body={"error": {"message": "Pro access not enabled"}, "request_id": "req-422"},
     )
-    mock_http_client = MagicMock()
-    mock_http_client.__enter__.return_value.post.return_value = fake_response
 
-    with patch("app.integrations.sarvam.client.httpx.Client", return_value=mock_http_client):
+    with patch("app.integrations.sarvam.client.SarvamAI", return_value=mock_sdk):
         res = client.post(
             "/api/v1/inspections/bulbul/generate",
             json={
@@ -137,14 +137,13 @@ def test_sarvam_422_maps_to_blocked_pro_restricted(tmp_path: Path) -> None:
 
 def test_sarvam_403_maps_to_auth_failed(tmp_path: Path) -> None:
     client = _make_client(tmp_path, api_key="bad-key")
-    fake_response = httpx.Response(
+    mock_sdk = MagicMock()
+    mock_sdk.text_to_speech.convert.side_effect = ApiError(
         status_code=403,
-        json={"error": {"message": "Invalid API key"}},
+        body={"error": {"message": "Invalid API key"}},
     )
-    mock_http_client = MagicMock()
-    mock_http_client.__enter__.return_value.post.return_value = fake_response
 
-    with patch("app.integrations.sarvam.client.httpx.Client", return_value=mock_http_client):
+    with patch("app.integrations.sarvam.client.SarvamAI", return_value=mock_sdk):
         res = client.post(
             "/api/v1/inspections/bulbul/generate",
             json={
@@ -163,18 +162,14 @@ def test_sarvam_success_persists_audio_and_serves_file(tmp_path: Path) -> None:
     client = _make_client(tmp_path, api_key="test-key")
     sample_wav = b"RIFF\x24\x00\x00\x00WAVEfmt "
     encoded = base64.b64encode(sample_wav).decode("ascii")
-    fake_response = httpx.Response(
-        status_code=200,
-        json={
-            "request_id": "req-ok-1",
-            "audios": [encoded],
-            "warnings": ["sample warning"],
-        },
+    mock_sdk = MagicMock()
+    mock_sdk.text_to_speech.convert.return_value = SimpleNamespace(
+        request_id="req-ok-1",
+        audios=[encoded],
+        warnings=["sample warning"],
     )
-    mock_http_client = MagicMock()
-    mock_http_client.__enter__.return_value.post.return_value = fake_response
 
-    with patch("app.integrations.sarvam.client.httpx.Client", return_value=mock_http_client):
+    with patch("app.integrations.sarvam.client.SarvamAI", return_value=mock_sdk):
         res = client.post(
             "/api/v1/inspections/bulbul/generate",
             json={
@@ -189,6 +184,11 @@ def test_sarvam_success_persists_audio_and_serves_file(tmp_path: Path) -> None:
     assert body["api_request_id"] == "req-ok-1"
     assert body["api_metadata"]["warnings"] == ["sample warning"]
     assert body["audio_artifact"]["file_size_bytes"] == len(sample_wav)
+    # Confirm SDK was called with language_code (not target_language_code)
+    call_kwargs = mock_sdk.text_to_speech.convert.call_args.kwargs
+    assert call_kwargs["language_code"] == "en-IN"
+    assert call_kwargs["model"] == "bulbul:v4-pro"
+    assert call_kwargs["speaker"] == "simran_en_customer"
 
     audio_res = client.get(body["audio_artifact"]["audio_url"])
     assert audio_res.status_code == 200

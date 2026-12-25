@@ -19,7 +19,7 @@ The Bureau is a modular inspection platform styled as a calm, Japanese-inspired 
   - `GET /api/v1/inspections`
   - `GET /api/v1/inspections/{inspection_id}`
   - `GET /api/v1/inspections/{inspection_id}/audio`
-- **Real Sarvam Bulbul V4 Pro HTTP adapter** (`POST {base_url}/text-to-speech`) with strict input validation, bounded timeout (90s default), and explicit handling for missing key, 403 auth, 422 Pro-not-enabled, 429/503/504 availability, and malformed audio responses.
+- **Real Sarvam Bulbul V4 Pro SDK adapter** (`sarvamai==0.1.54a1` → `client.text_to_speech.convert`) with strict input validation, bounded timeout (90s default), and explicit handling for missing key, 403 auth, 422 Pro-not-enabled, 429/503/504 availability, and malformed audio responses.
 - **SQLite persistence** for inspection records, audio artifact metadata, and API metadata.
 - **Local filesystem storage** for generated audio under `backend/storage/audio/` (excluded from Git).
 - **Functional Day 1 Inspection Interface** on `/bureau` to run a real generation, play returned audio, and view inspection ID, request ID, warnings, and errors.
@@ -34,9 +34,11 @@ The Bureau is a modular inspection platform styled as a calm, Japanese-inspired 
 ## Tech Stack
 
 - **Frontend:** Next.js 15, React 19, TypeScript, Phaser 3
-- **Backend:** Python 3.10+, FastAPI, Uvicorn, Pydantic v2, HTTPX
+- **Backend:** Python 3.10+, FastAPI, Uvicorn, Pydantic v2, `sarvamai==0.1.54a1`, HTTPX
 - **Database:** SQLite (standard library `sqlite3`)
 - **Storage:** Local filesystem (`backend/storage/`)
+
+See [PROJECT_SCOPE.md](PROJECT_SCOPE.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for concise scope and architecture docs.
 
 ## Repository Structure
 
