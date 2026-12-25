@@ -264,3 +264,112 @@ export async function runDepartmentInspection(
   }
   return res.json();
 }
+
+export async function runDictateOnInspection(
+  inspectionId: string,
+  payload: { language_code?: string; case_id?: string } = {}
+): Promise<ProductExecution> {
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/inspections/${inspectionId}/dictate`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export async function uploadAndDictateAudio(
+  file: File,
+  languageCode?: string,
+  caseId?: string
+): Promise<ProductExecution> {
+  const form = new FormData();
+  form.append("file", file);
+  if (languageCode) form.append("language_code", languageCode);
+  if (caseId) form.append("case_id", caseId);
+  const res = await fetch(`${API_BASE_URL}/api/v1/dictate/upload`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res));
+  }
+  return res.json();
+}
+
+export interface TokenFactoryModelOption {
+  id: string;
+  display_name: string;
+  owned_by: string;
+  context_length: number;
+  access_label: string;
+  capabilities: string;
+}
+
+export interface TokenFactoryBenchmark {
+  id: string;
+  title: string;
+  description: string;
+  default_prompt: string;
+  required_keys: string[];
+}
+
+export interface TokenFactoryCompareResponse {
+  benchmark_id: string;
+  token_factory_model: ProductExecution;
+  sarvam_105b: ProductExecution;
+  comparison_note: string;
+}
+
+export async function fetchTokenFactoryModels(): Promise<TokenFactoryModelOption[]> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/token-factory/models`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function fetchTokenFactoryBenchmarks(): Promise<TokenFactoryBenchmark[]> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/token-factory/benchmarks`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function runTokenFactoryBenchmark(payload: {
+  model_id: string;
+  benchmark_id: string;
+  prompt?: string;
+  case_id?: string;
+  temperature?: number;
+}): Promise<ProductExecution> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/token-factory/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function compareTokenFactoryWith105b(payload: {
+  model_id: string;
+  benchmark_id: string;
+  prompt?: string;
+  case_id?: string;
+  temperature?: number;
+}): Promise<TokenFactoryCompareResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/token-factory/compare`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}

@@ -8,6 +8,8 @@ export const DEPARTMENT_IDS = {
   EMOTION_OS: "emotionos",
   PROSODY_STUDIO: "prosody_studio",
   DOCUMENT_INTELLIGENCE: "document_intelligence",
+  DICTATE_DIVISION: "dictate_division",
+  TOKEN_FACTORY_LAB: "token_factory_lab",
 } as const;
 
 export type DepartmentId = (typeof DEPARTMENT_IDS)[keyof typeof DEPARTMENT_IDS];
@@ -128,6 +130,32 @@ export const DEPARTMENTS: Record<DepartmentId, DepartmentSpec> = {
     locationHint: "East Wing · Off Main Corridor · Cream Tile Floor",
     presets: [],
   },
+  [DEPARTMENT_IDS.DICTATE_DIVISION]: {
+    id: DEPARTMENT_IDS.DICTATE_DIVISION,
+    title: "Dictate Division",
+    shortLabel: "DICTATE",
+    leadName: "Haruto Fujimoto",
+    leadRole: "Dictation & Transcript Analyst",
+    portraitUrl: "/assets/portraits/dictate.png",
+    beaconColor: 0x3b8ea5, // crisp audio cyan
+    purpose:
+      "Transcribe Bulbul audio artifacts or uploaded clips via Sarvam Dictate (/v2/dictate) and compare clean dictation output against Saaras V4.",
+    locationHint: "South-East Wing · Off Reception · Light Wood Floor",
+    presets: [],
+  },
+  [DEPARTMENT_IDS.TOKEN_FACTORY_LAB]: {
+    id: DEPARTMENT_IDS.TOKEN_FACTORY_LAB,
+    title: "Token Factory Laboratory",
+    shortLabel: "TOKEN LAB",
+    leadName: "Dr. Akira Nakamura",
+    leadRole: "Principal Model Evaluation Scientist",
+    portraitUrl: "/assets/portraits/lab_scientist.png",
+    beaconColor: 0x8b7ae0, // calm lab violet
+    purpose:
+      "Benchmark serverless open-weight Token Factory models (Qwen, Gemma, GLM, DeepSeek) and compare outputs side-by-side against Sarvam 105B.",
+    locationHint: "Far-East Wing · Beyond Document Intelligence · Walnut Floor",
+    presets: [],
+  },
 };
 
 export const RECEPTION_INFO = {
@@ -193,5 +221,21 @@ export const NPC_PLACEMENTS: NpcPlacement[] = [
     name: "Renji Mori",
     x: 48.8 * 32,
     y: 5.5 * 32,
+  },
+  {
+    id: "npc_dictate",
+    textureKey: "npc_dictate_idle",
+    animKey: "npc-dictate-idle",
+    name: "Haruto Fujimoto",
+    x: 48.5 * 32,
+    y: 20.7 * 32,
+  },
+  {
+    id: "npc_lab_scientist",
+    textureKey: "npc_lab_scientist_idle",
+    animKey: "npc-lab-scientist-idle",
+    name: "Dr. Akira Nakamura",
+    x: 61.5 * 32,
+    y: 5.7 * 32,
   },
 ];

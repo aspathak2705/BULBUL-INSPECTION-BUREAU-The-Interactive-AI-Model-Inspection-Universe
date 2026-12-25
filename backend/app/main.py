@@ -7,11 +7,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.day2_routes import day2_router
+from app.api.phase_b_routes import phase_b_router
+from app.api.phase_c_routes import phase_c_router
 from app.api.routes import router
 from app.api.stage3_routes import stage3_router
 from app.core.config import Settings, get_settings
 from app.core.database import init_db
 from app.integrations.sarvam.client import SarvamBulbulClient
+from app.integrations.sarvam.dictate import SarvamDictateClient
 from app.integrations.sarvam.saaras import SarvamSaarasClient
 from app.integrations.sarvam.token_factory import SarvamTokenFactoryClient
 from app.integrations.sarvam.translate import SarvamTranslateClient
@@ -21,9 +24,11 @@ from app.repositories.execution_repo import ExecutionRepository
 from app.repositories.inspection_repo import InspectionRepository
 from app.services.department_inspection_service import DepartmentInspectionService
 from app.services.inspection.decision_classification import DecisionClassificationService
+from app.services.inspection.dictate_evaluation import DictateEvaluationService
 from app.services.inspection.document_inspection import DocumentInspectionService
 from app.services.inspection.evidence_analysis import EvidenceAnalysisService
 from app.services.inspection.speech_evaluation import SpeechEvaluationService
+from app.services.inspection.token_factory_service import TokenFactoryService
 from app.services.inspection.translation_evaluation import TranslationEvaluationService
 from app.services.inspection_service import InspectionService
 
@@ -73,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     exec_repo = ExecutionRepository(resolved_settings.sqlite_path)
     sarvam_client = SarvamBulbulClient(resolved_settings)
     saaras_client = SarvamSaarasClient(resolved_settings)
+    dictate_client = SarvamDictateClient(resolved_settings)
     translate_client = SarvamTranslateClient(resolved_settings)
     token_factory_client = SarvamTokenFactoryClient(resolved_settings)
     vision_client = SarvamVisionClient(resolved_settings)
@@ -123,10 +129,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         exec_repo=exec_repo,
         vision_client=vision_client,
     )
+    app.state.dictate_service = DictateEvaluationService(
+        settings=resolved_settings,
+        inspection_repo=repo,
+        exec_repo=exec_repo,
+        dictate_client=dictate_client,
+    )
+    app.state.token_factory_service = TokenFactoryService(
+        settings=resolved_settings,
+        exec_repo=exec_repo,
+        tf_client=token_factory_client,
+    )
 
     app.include_router(router)
     app.include_router(day2_router)
     app.include_router(stage3_router)
+    app.include_router(phase_b_router)
+    app.include_router(phase_c_router)
     return app
 
 

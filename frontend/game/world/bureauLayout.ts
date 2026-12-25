@@ -11,7 +11,7 @@
  */
 
 export const TILE_SIZE = 32;
-export const MAP_COLS = 54;
+export const MAP_COLS = 66;
 export const MAP_ROWS = 26;
 export const WORLD_WIDTH = MAP_COLS * TILE_SIZE;
 export const WORLD_HEIGHT = MAP_ROWS * TILE_SIZE;
@@ -135,9 +135,33 @@ export const ROOM_ZONES: RoomZone[] = [
     tx: 40,
     ty: 2,
     tw: 13,
-    th: 16,
+    th: 15,
     floorKey: "floor_cream_tile",
     signX: 46.5 * TILE_SIZE,
+    signY: 10.5 * TILE_SIZE,
+  },
+  {
+    id: "dictate_division",
+    label: "Dictate Division",
+    subtitle: "Sarvam Dictate · Clean Transcription & Comparison",
+    tx: 40,
+    ty: 18,
+    tw: 13,
+    th: 7,
+    floorKey: "floor_wood_light",
+    signX: 46.5 * TILE_SIZE,
+    signY: 18.6 * TILE_SIZE,
+  },
+  {
+    id: "token_factory_lab",
+    label: "Token Factory Lab",
+    subtitle: "Open-Weight Models vs Sarvam 105B Benchmarks",
+    tx: 54,
+    ty: 2,
+    tw: 11,
+    th: 15,
+    floorKey: "floor_wood_dark",
+    signX: 59.5 * TILE_SIZE,
     signY: 10.5 * TILE_SIZE,
   },
 ];
@@ -151,13 +175,24 @@ export function isWallTile(tx: number, ty: number): boolean {
 
   // East wing separator wall at tx=39 (keeps original x:0..38 footprint intact)
   if (tx === 39) {
-    // Wide 3-tile corridor opening into Document Intelligence Division
     const inEastCorridorDoor = ty >= 11 && ty <= 13;
-    return !inEastCorridorDoor;
+    const inDictateDoor = ty >= 19 && ty <= 21;
+    return !(inEastCorridorDoor || inDictateDoor);
   }
 
-  // South wall of Document Intelligence wing (ty=18..24 sealed outside room)
-  if (tx >= 40 && ty >= 18) {
+  // Separator wall at tx=53 between Document Intelligence and Token Factory Lab
+  if (tx === 53) {
+    const inLabDoor = ty >= 11 && ty <= 13;
+    return !inLabDoor;
+  }
+
+  // Solid divider south of Document Intelligence & Token Factory Lab
+  if (tx >= 40 && ty === 17) {
+    return true;
+  }
+
+  // Unused sealed corner south-east of Dictate Division
+  if (tx >= 53 && ty >= 18) {
     return true;
   }
 
@@ -558,6 +593,96 @@ export const PROP_PLACEMENTS: PropPlacement[] = [
     y: 14.0 * 32,
     collider: { width: 18, height: 12, offsetY: -4 },
   },
+
+  // ---- DICTATE DIVISION (tx: 40..52, ty: 18..24) ----
+  {
+    key: "desk_prosody",
+    x: 46.2 * 32,
+    y: 21.0 * 32,
+    collider: { width: 70, height: 24, offsetY: -6 },
+  },
+  {
+    key: "microphone",
+    x: 44.5 * 32,
+    y: 20.8 * 32,
+    collider: { width: 16, height: 12, offsetY: -3 },
+  },
+  {
+    key: "speaker",
+    x: 42.0 * 32,
+    y: 23.4 * 32,
+    collider: { width: 20, height: 14, offsetY: -4 },
+  },
+  {
+    key: "headphones",
+    x: 46.2 * 32,
+    y: 20.1 * 32,
+  },
+  {
+    key: "plant_bamboo",
+    x: 51.4 * 32,
+    y: 23.4 * 32,
+    collider: { width: 22, height: 14, offsetY: -4 },
+  },
+  {
+    key: "floor_lantern",
+    x: 41.2 * 32,
+    y: 19.0 * 32,
+    collider: { width: 18, height: 12, offsetY: -4 },
+  },
+
+  // ---- TOKEN FACTORY LABORATORY (tx: 54..64, ty: 2..16) ----
+  { key: "win_shoji_wide", x: 59.5 * 32, y: 60, isWallDecor: true },
+  { key: "whiteboard", x: 56.2 * 32, y: 62, isWallDecor: true },
+  { key: "clock_wall", x: 63.0 * 32, y: 54, isWallDecor: true },
+  {
+    key: "desk_triple_breaker",
+    x: 59.2 * 32,
+    y: 5.9 * 32,
+    collider: { width: 78, height: 24, offsetY: -6 },
+  },
+  {
+    key: "server_tower",
+    x: 55.4 * 32,
+    y: 4.5 * 32,
+    collider: { width: 28, height: 20, offsetY: -4 },
+  },
+  {
+    key: "server_tower",
+    x: 56.5 * 32,
+    y: 4.5 * 32,
+    collider: { width: 28, height: 20, offsetY: -4 },
+  },
+  {
+    key: "server_tower",
+    x: 63.4 * 32,
+    y: 4.5 * 32,
+    collider: { width: 28, height: 20, offsetY: -4 },
+  },
+  {
+    key: "desk_dual",
+    x: 59.2 * 32,
+    y: 15.6 * 32,
+    collider: { width: 68, height: 22, offsetY: -6 },
+  },
+  {
+    key: "plant_bamboo",
+    x: 63.4 * 32,
+    y: 15.6 * 32,
+    collider: { width: 22, height: 14, offsetY: -4 },
+  },
+  {
+    key: "floor_lantern",
+    x: 55.2 * 32,
+    y: 10.6 * 32,
+    collider: { width: 18, height: 12, offsetY: -4 },
+  },
+  {
+    key: "floor_lantern",
+    x: 55.2 * 32,
+    y: 14.0 * 32,
+    collider: { width: 18, height: 12, offsetY: -4 },
+  },
 ];
 
 export const INTERACTABLE_POINTS: InteractablePoint[] = [
@@ -624,6 +749,32 @@ export const INTERACTABLE_POINTS: InteractablePoint[] = [
     y: 6.2 * 32,
     radius: 76,
     beaconColor: 0xb8860b,
+  },
+  {
+    id: "dictate_division_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.DICTATE_DIVISION,
+    label: "Dictate Console",
+    roomLabel: "Dictate Division",
+    description:
+      "Transcribe Bulbul audio or uploaded clips with Sarvam Dictate and compare with Saaras V4.",
+    x: 46.2 * 32,
+    y: 21.2 * 32,
+    radius: 76,
+    beaconColor: 0x3b8ea5,
+  },
+  {
+    id: "token_factory_lab_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.TOKEN_FACTORY_LAB,
+    label: "Token Factory Lab",
+    roomLabel: "Token Factory Lab",
+    description:
+      "Benchmark serverless open-weight Token Factory models against Sarvam 105B.",
+    x: 59.2 * 32,
+    y: 6.2 * 32,
+    radius: 78,
+    beaconColor: 0x8b7ae0,
   },
 ];
 

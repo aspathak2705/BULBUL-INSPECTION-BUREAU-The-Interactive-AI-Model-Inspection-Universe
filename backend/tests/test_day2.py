@@ -74,7 +74,7 @@ def test_catalog_starts_implemented_not_live_verified(tmp_path: Path) -> None:
     res = client.get("/api/v1/catalog/products")
     assert res.status_code == 200
     products = res.json()
-    assert len(products) == 7
+    assert len(products) == 9
     assert all(p["live_verified"] is False for p in products)
     assert all(p["status"] == "IMPLEMENTED" for p in products)
 

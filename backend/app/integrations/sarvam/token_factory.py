@@ -276,3 +276,88 @@ class SarvamTokenFactoryClient:
                 ),
             },
         )
+
+    def run_benchmark(
+        self,
+        *,
+        model_id: str,
+        system_prompt: str,
+        user_prompt: str,
+        temperature: float = 0.2,
+        max_tokens: int = 800,
+    ) -> ProductCallResult:
+        """Execute a controlled benchmark prompt on a Token Factory model or Sarvam 105B."""
+        if not self._api_key:
+            return credentials_missing_result(f"Token Factory ({model_id})")
+
+        client = make_sarvam_client(self._api_key, self._timeout)
+        kwargs: Dict[str, Any] = {
+            "model": model_id,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        if model_id == self._llm_model:
+            kwargs["reasoning_effort"] = "none"
+
+        started = time.perf_counter()
+        try:
+            response = client.chat.completions_v2(**kwargs)
+        except ApiError as err:
+            return map_api_error(
+                err,
+                int((time.perf_counter() - started) * 1000),
+                product_label=f"Token Factory ({model_id})",
+            )
+        except (httpx.TimeoutException, httpx.RequestError) as exc:
+            return map_transport_error(
+                exc,
+                int((time.perf_counter() - started) * 1000),
+                product_label=f"Token Factory ({model_id})",
+            )
+
+        duration_ms = int((time.perf_counter() - started) * 1000)
+        request_id = str(response.id) if getattr(response, "id", None) else None
+        choices = getattr(response, "choices", None)
+        if not choices or not getattr(choices[0], "message", None):
+            return ProductCallResult(
+                outcome="failed",
+                http_status=200,
+                duration_ms=duration_ms,
+                api_request_id=request_id,
+                error_code="invalid_response",
+                error_message=f"{model_id} response did not contain a completion choice.",
+            )
+
+        content = getattr(choices[0].message, "content", None) or ""
+        if not isinstance(content, str) or not content.strip():
+            return ProductCallResult(
+                outcome="failed",
+                http_status=200,
+                duration_ms=duration_ms,
+                api_request_id=request_id,
+                error_code="empty_response",
+                error_message=f"{model_id} returned empty content.",
+            )
+
+        usage_obj = getattr(response, "usage", None)
+        usage = (
+            usage_obj.model_dump()
+            if usage_obj is not None and hasattr(usage_obj, "model_dump")
+            else None
+        )
+        return ProductCallResult(
+            outcome="succeeded",
+            http_status=200,
+            duration_ms=duration_ms,
+            api_request_id=request_id,
+            output={
+                "model": getattr(response, "model", model_id),
+                "content": content.strip(),
+                "parsed_json": _parse_json_object(content),
+                "usage": usage,
+            },
+        )
