@@ -173,6 +173,9 @@ export interface DocumentArtifact {
   id: string;
   inspection_id: string | null;
   execution_id: string | null;
+  case_id?: string | null;
+  page_count?: number | null;
+  block_count?: number | null;
   original_filename: string;
   mime_type: string;
   file_size_bytes: number;

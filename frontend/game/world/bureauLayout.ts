@@ -11,7 +11,7 @@
  */
 
 export const TILE_SIZE = 32;
-export const MAP_COLS = 40;
+export const MAP_COLS = 54;
 export const MAP_ROWS = 26;
 export const WORLD_WIDTH = MAP_COLS * TILE_SIZE;
 export const WORLD_HEIGHT = MAP_ROWS * TILE_SIZE;
@@ -128,6 +128,18 @@ export const ROOM_ZONES: RoomZone[] = [
     th: 10,
     floorKey: "floor_wood_warm",
   },
+  {
+    id: "document_intelligence",
+    label: "Document Intelligence",
+    subtitle: "Sarvam Vision · Document AI Archive & Intake",
+    tx: 40,
+    ty: 2,
+    tw: 13,
+    th: 16,
+    floorKey: "floor_cream_tile",
+    signX: 46.5 * TILE_SIZE,
+    signY: 10.5 * TILE_SIZE,
+  },
 ];
 
 /** Check whether tile (tx, ty) is a solid wall tile. */
@@ -137,21 +149,33 @@ export function isWallTile(tx: number, ty: number): boolean {
     return true;
   }
 
+  // East wing separator wall at tx=39 (keeps original x:0..38 footprint intact)
+  if (tx === 39) {
+    // Wide 3-tile corridor opening into Document Intelligence Division
+    const inEastCorridorDoor = ty >= 11 && ty <= 13;
+    return !inEastCorridorDoor;
+  }
+
+  // South wall of Document Intelligence wing (ty=18..24 sealed outside room)
+  if (tx >= 40 && ty >= 18) {
+    return true;
+  }
+
   // Interior vertical dividers between the 3 north inspection rooms
   if ((tx === 13 || tx === 26) && ty >= 2 && ty <= 10) {
     return true;
   }
 
-  // North room south divider wall (y = 10) with 2-tile wide doorways
-  if (ty === 10) {
+  // North room south divider wall (y = 10) with 2-tile wide doorways (original wing only)
+  if (ty === 10 && tx < 39) {
     const inBreakerDoor = tx === 6 || tx === 7;
     const inEmotionDoor = tx === 19 || tx === 20;
     const inProsodyDoor = tx === 32 || tx === 33;
     return !(inBreakerDoor || inEmotionDoor || inProsodyDoor);
   }
 
-  // Corridor -> Reception grand archway wall (y = 14) with 6-tile central opening
-  if (ty === 14) {
+  // Corridor -> Reception grand archway wall (y = 14) with 6-tile central opening (original wing only)
+  if (ty === 14 && tx < 39) {
     const inMainArch = tx >= 17 && tx <= 22;
     const inWestPassage = tx === 6 || tx === 7;
     const inEastPassage = tx === 32 || tx === 33;
@@ -479,6 +503,61 @@ export const PROP_PLACEMENTS: PropPlacement[] = [
     y: 23.0 * 32,
     collider: { width: 26, height: 14, offsetY: -4 },
   },
+
+  // ---- DOCUMENT INTELLIGENCE DIVISION (tx: 40..52, ty: 2..17) ----
+  { key: "win_shoji_wide", x: 46.5 * 32, y: 60, isWallDecor: true },
+  { key: "sconce_lantern", x: 41.5 * 32, y: 56, isWallDecor: true },
+  { key: "sconce_lantern", x: 51.5 * 32, y: 56, isWallDecor: true },
+  { key: "scroll_sakura", x: 43.2 * 32, y: 60, isWallDecor: true },
+  { key: "bureau_crest", x: 49.8 * 32, y: 54, isWallDecor: true },
+  {
+    key: "desk_director",
+    x: 46.5 * 32,
+    y: 6.0 * 32,
+    collider: { width: 84, height: 26, offsetY: -6 },
+  },
+  {
+    key: "bookshelf_tall",
+    x: 42.0 * 32,
+    y: 4.5 * 32,
+    collider: { width: 42, height: 18, offsetY: -5 },
+  },
+  {
+    key: "bookshelf_sakura",
+    x: 51.0 * 32,
+    y: 4.5 * 32,
+    collider: { width: 42, height: 18, offsetY: -5 },
+  },
+  {
+    key: "filing_dark",
+    x: 42.0 * 32,
+    y: 16.2 * 32,
+    collider: { width: 28, height: 18, offsetY: -4 },
+  },
+  {
+    key: "cabinet_low",
+    x: 46.5 * 32,
+    y: 16.2 * 32,
+    collider: { width: 48, height: 18, offsetY: -5 },
+  },
+  {
+    key: "plant_bonsai",
+    x: 51.0 * 32,
+    y: 16.2 * 32,
+    collider: { width: 28, height: 14, offsetY: -4 },
+  },
+  {
+    key: "floor_lantern",
+    x: 41.2 * 32,
+    y: 10.6 * 32,
+    collider: { width: 18, height: 12, offsetY: -4 },
+  },
+  {
+    key: "floor_lantern",
+    x: 41.2 * 32,
+    y: 14.0 * 32,
+    collider: { width: 18, height: 12, offsetY: -4 },
+  },
 ];
 
 export const INTERACTABLE_POINTS: InteractablePoint[] = [
@@ -532,6 +611,19 @@ export const INTERACTABLE_POINTS: InteractablePoint[] = [
     y: 5.2 * 32,
     radius: 72,
     beaconColor: 0x5ca4a9,
+  },
+  {
+    id: "document_intelligence_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.DOCUMENT_INTELLIGENCE,
+    label: "Document AI Scanner",
+    roomLabel: "Document Intelligence",
+    description:
+      "Upload PDF, PNG, or JPEG documents for Sarvam Vision extraction.",
+    x: 46.5 * 32,
+    y: 6.2 * 32,
+    radius: 76,
+    beaconColor: 0xb8860b,
   },
 ];
 

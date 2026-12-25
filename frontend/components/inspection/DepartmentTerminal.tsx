@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { DocumentIntelligencePanel } from "@/components/inspection/DocumentIntelligencePanel";
 import {
   DEPARTMENT_IDS,
   DEPARTMENTS,
@@ -76,6 +77,10 @@ export function DepartmentTerminal({ point, onClose }: DepartmentTerminalProps) 
     );
   }
 
+  if (point.departmentId === DEPARTMENT_IDS.DOCUMENT_INTELLIGENCE) {
+    return <DocumentIntelligencePanel onClose={onClose} />;
+  }
+
   return (
     <DepartmentPanel
       key={point.departmentId}
@@ -89,7 +94,7 @@ function DepartmentPanel({
   departmentId,
   onClose,
 }: {
-  departmentId: DepartmentId;
+  departmentId: Exclude<DepartmentId, "document_intelligence">;
   onClose: () => void;
 }) {
   const dept = DEPARTMENTS[departmentId];

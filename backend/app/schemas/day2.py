@@ -95,6 +95,9 @@ class DocumentArtifactResponse(BaseModel):
     id: str
     inspection_id: Optional[str] = None
     execution_id: Optional[str] = None
+    case_id: Optional[str] = None
+    page_count: Optional[int] = None
+    block_count: Optional[int] = None
     original_filename: str
     mime_type: str
     file_size_bytes: int

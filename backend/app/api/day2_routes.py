@@ -1,8 +1,10 @@
 """FastAPI routes for Day 2 multi-product Sarvam inspection engine."""
 
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse
 
 from app.integrations.sarvam.catalog import (
     CONTROLLED_TRANSLATION_TEST_CASES,
@@ -282,6 +284,7 @@ async def inspect_document(
     file: UploadFile = File(...),
     language: str = Form(default="en"),
     inspection_id: Optional[str] = Form(default=None),
+    case_id: Optional[str] = Form(default=None),
     svc: DocumentInspectionService = Depends(_vision_svc),
 ) -> DocumentInspectResponse:
     max_bytes = request.app.state.settings.max_upload_file_bytes
@@ -298,6 +301,7 @@ async def inspect_document(
             file_bytes=file_bytes,
             language=language,
             inspection_id=inspection_id or None,
+            case_id=case_id or None,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -314,9 +318,37 @@ async def inspect_document(
 )
 def list_documents(
     limit: int = Query(default=20, ge=1, le=100),
+    case_id: Optional[str] = Query(default=None),
     repo: ExecutionRepository = Depends(_exec_repo),
 ) -> List[DocumentArtifactResponse]:
-    return [DocumentArtifactResponse(**d) for d in repo.list_documents(limit=limit)]
+    return [
+        DocumentArtifactResponse(**d)
+        for d in repo.list_documents(limit=limit, case_id=case_id)
+    ]
+
+
+@day2_router.get(
+    "/documents/{document_id}/download",
+    tags=["vision"],
+)
+def download_document(
+    document_id: str,
+    request: Request,
+    repo: ExecutionRepository = Depends(_exec_repo),
+) -> FileResponse:
+    doc = repo.get_document(document_id)
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Document artifact not found.")
+    docs_root = request.app.state.settings.documents_dir.resolve()
+    file_path = (docs_root / Path(doc["storage_path"]).name).resolve()
+    if docs_root not in file_path.parents or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Stored document file not found.")
+    return FileResponse(
+        path=file_path,
+        media_type=doc["mime_type"],
+        filename=Path(doc["original_filename"]).name,
+        content_disposition_type="inline",
+    )
 
 
 @day2_router.get(

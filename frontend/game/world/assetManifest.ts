@@ -73,6 +73,12 @@ export const CHARACTER_SHEETS: SpriteSheetAsset[] = [
     frameWidth: INSPECTOR_FRAME_WIDTH,
     frameHeight: INSPECTOR_FRAME_HEIGHT,
   },
+  {
+    key: "npc_researcher_idle",
+    url: "/assets/characters/npc_researcher_idle.png",
+    frameWidth: INSPECTOR_FRAME_WIDTH,
+    frameHeight: INSPECTOR_FRAME_HEIGHT,
+  },
 ];
 
 export const TILE_IMAGES: ImageAsset[] = [

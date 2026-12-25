@@ -185,15 +185,21 @@ export async function runPrismClassify(
   return res.json();
 }
 
+export function getDocumentDownloadUrl(documentId: string): string {
+  return `${API_BASE_URL}/api/v1/documents/${documentId}/download`;
+}
+
 export async function uploadAndInspectDocument(
   file: File,
   language = "en",
-  inspectionId?: string
+  inspectionId?: string,
+  caseId?: string
 ): Promise<DocumentInspectResponse> {
   const form = new FormData();
   form.append("file", file);
   form.append("language", language);
   if (inspectionId) form.append("inspection_id", inspectionId);
+  if (caseId) form.append("case_id", caseId);
   const res = await fetch(`${API_BASE_URL}/api/v1/documents/inspect`, {
     method: "POST",
     body: form,
@@ -204,8 +210,9 @@ export async function uploadAndInspectDocument(
   return res.json();
 }
 
-export async function fetchDocuments(): Promise<DocumentArtifact[]> {
-  const res = await fetch(`${API_BASE_URL}/api/v1/documents`, {
+export async function fetchDocuments(caseId?: string): Promise<DocumentArtifact[]> {
+  const qs = caseId ? `?case_id=${encodeURIComponent(caseId)}` : "";
+  const res = await fetch(`${API_BASE_URL}/api/v1/documents${qs}`, {
     cache: "no-store",
   });
   if (!res.ok) {

@@ -264,6 +264,10 @@ code {
   border-color: #5ca4a9;
 }
 
+.terminal-document_intelligence {
+  border-color: #b8860b;
+}
+
 .terminal-header {
   display: flex;
   flex-wrap: wrap;

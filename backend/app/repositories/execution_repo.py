@@ -190,6 +190,9 @@ class ExecutionRepository:
         extracted_text: Optional[str],
         extracted_phrases: List[str],
         created_at: str,
+        case_id: Optional[str] = None,
+        page_count: Optional[int] = None,
+        block_count: Optional[int] = None,
     ) -> None:
         with connect_db(self._db_path) as conn:
             conn.execute(
@@ -197,8 +200,8 @@ class ExecutionRepository:
                 INSERT INTO document_artifacts (
                     id, inspection_id, execution_id, original_filename, storage_path,
                     mime_type, file_size_bytes, sha256, job_id, extracted_text,
-                    extracted_phrases_json, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    extracted_phrases_json, created_at, case_id, page_count, block_count
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     document_id,
@@ -213,6 +216,9 @@ class ExecutionRepository:
                     extracted_text,
                     json.dumps(extracted_phrases, ensure_ascii=False),
                     created_at,
+                    case_id,
+                    page_count,
+                    block_count,
                 ),
             )
             conn.commit()
@@ -225,12 +231,20 @@ class ExecutionRepository:
             ).fetchone()
             return self._row_to_document(row) if row is not None else None
 
-    def list_documents(self, limit: int = 20) -> List[Dict[str, Any]]:
+    def list_documents(
+        self, *, limit: int = 20, case_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         with connect_db(self._db_path) as conn:
-            rows = conn.execute(
-                "SELECT * FROM document_artifacts ORDER BY created_at DESC LIMIT ?",
-                (limit,),
-            ).fetchall()
+            if case_id:
+                rows = conn.execute(
+                    "SELECT * FROM document_artifacts WHERE case_id = ? ORDER BY created_at DESC LIMIT ?",
+                    (case_id, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM document_artifacts ORDER BY created_at DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
             return [self._row_to_document(r) for r in rows]
 
     def _row_to_execution(self, row: sqlite3.Row) -> Dict[str, Any]:
@@ -278,5 +292,8 @@ class ExecutionRepository:
             "job_id": row["job_id"],
             "extracted_text": row["extracted_text"],
             "extracted_phrases": json.loads(row["extracted_phrases_json"]),
+            "case_id": row["case_id"] if "case_id" in row.keys() else None,
+            "page_count": row["page_count"] if "page_count" in row.keys() else None,
+            "block_count": row["block_count"] if "block_count" in row.keys() else None,
             "created_at": row["created_at"],
         }

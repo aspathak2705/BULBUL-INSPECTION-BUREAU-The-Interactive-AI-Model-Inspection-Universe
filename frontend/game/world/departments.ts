@@ -7,6 +7,7 @@ export const DEPARTMENT_IDS = {
   BULBUL_BREAKER: "bulbul_breaker",
   EMOTION_OS: "emotionos",
   PROSODY_STUDIO: "prosody_studio",
+  DOCUMENT_INTELLIGENCE: "document_intelligence",
 } as const;
 
 export type DepartmentId = (typeof DEPARTMENT_IDS)[keyof typeof DEPARTMENT_IDS];
@@ -114,6 +115,19 @@ export const DEPARTMENTS: Record<DepartmentId, DepartmentSpec> = {
       },
     ],
   },
+  [DEPARTMENT_IDS.DOCUMENT_INTELLIGENCE]: {
+    id: DEPARTMENT_IDS.DOCUMENT_INTELLIGENCE,
+    title: "Document Intelligence",
+    shortLabel: "DOC AI",
+    leadName: "Renji Mori",
+    leadRole: "Document AI Specialist",
+    portraitUrl: "/assets/portraits/researcher.png",
+    beaconColor: 0xb8860b, // antique brass
+    purpose:
+      "Parse PDF, PNG, and JPEG evaluation documents using Sarvam Vision (sarvam-vision-v1), inspect page/block counts, and persist extracted phrases.",
+    locationHint: "East Wing · Off Main Corridor · Cream Tile Floor",
+    presets: [],
+  },
 };
 
 export const RECEPTION_INFO = {
@@ -171,5 +185,13 @@ export const NPC_PLACEMENTS: NpcPlacement[] = [
     name: "Kenji Sato",
     x: 35.1 * 32,
     y: 4.9 * 32,
+  },
+  {
+    id: "npc_researcher",
+    textureKey: "npc_researcher_idle",
+    animKey: "npc-researcher-idle",
+    name: "Renji Mori",
+    x: 48.8 * 32,
+    y: 5.5 * 32,
   },
 ];

@@ -20,70 +20,77 @@ TERMINAL_SUCCESS = {"completed", "succeeded", "done", "success"}
 TERMINAL_FAILURE = {"failed", "error", "cancelled", "canceled"}
 
 
-def _extract_from_pages(pages: Any) -> list[str]:
-    chunks: list[str] = []
-    if not isinstance(pages, list):
-        return chunks
-    for page in pages:
-        if not isinstance(page, dict):
-            continue
-        txt = page.get("content") or page.get("markdown") or page.get("text")
-        if isinstance(txt, str) and txt.strip():
-            chunks.append(txt.strip())
-        elif isinstance(page.get("blocks"), list):
-            for blk in page["blocks"]:
-                if isinstance(blk, dict):
-                    btxt = blk.get("text") or blk.get("content")
-                    if isinstance(btxt, str) and btxt.strip():
-                        chunks.append(btxt.strip())
-    return chunks
-
-
-def _extract_text_from_results(results: Any) -> str:
+def _extract_structured_from_results(results: Any) -> tuple[str, int, int]:
+    """Extract text plus page and block counts from Doc AI JSON results."""
     if results is None:
-        return ""
+        return "", 0, 0
     if isinstance(results, str):
-        return results
+        return results, (1 if results.strip() else 0), (1 if results.strip() else 0)
     if hasattr(results, "model_dump"):
         data = results.model_dump()
     elif isinstance(results, dict):
         data = results
     else:
-        return str(results)
+        txt = str(results)
+        return txt, (1 if txt.strip() else 0), (1 if txt.strip() else 0)
 
     for key in ("content", "markdown", "text", "html"):
         val = data.get(key)
         if isinstance(val, str) and val.strip():
-            return val.strip()
+            return val.strip(), 1, 1
 
-    page_chunks = _extract_from_pages(data.get("pages"))
-    if page_chunks:
-        return "\n".join(page_chunks)
+    page_count = 0
+    block_count = 0
+    chunks: list[str] = []
 
-    blocks = data.get("blocks")
-    if isinstance(blocks, list):
-        chunks = [
-            b["text"].strip()
-            for b in blocks
-            if isinstance(b, dict) and isinstance(b.get("text"), str) and b["text"].strip()
-        ]
-        if chunks:
-            return "\n".join(chunks)
+    def _collect_pages(pages: Any) -> None:
+        nonlocal page_count, block_count
+        if not isinstance(pages, list):
+            return
+        page_count += len(pages)
+        for page in pages:
+            if not isinstance(page, dict):
+                continue
+            txt = page.get("content") or page.get("markdown") or page.get("text")
+            if isinstance(txt, str) and txt.strip():
+                chunks.append(txt.strip())
+                block_count += 1
+            elif isinstance(page.get("blocks"), list):
+                for blk in page["blocks"]:
+                    if isinstance(blk, dict):
+                        btxt = blk.get("text") or blk.get("content")
+                        if isinstance(btxt, str) and btxt.strip():
+                            chunks.append(btxt.strip())
+                            block_count += 1
+
+    if isinstance(data.get("pages"), list):
+        _collect_pages(data.get("pages"))
+
+    if not chunks and isinstance(data.get("blocks"), list):
+        for blk in data["blocks"]:
+            if isinstance(blk, dict) and isinstance(blk.get("text"), str) and blk["text"].strip():
+                chunks.append(blk["text"].strip())
+                block_count += 1
+        if block_count > 0:
+            page_count = max(page_count, 1)
 
     docs = data.get("documents")
     if isinstance(docs, list):
-        chunks = []
         for doc in docs:
             if not isinstance(doc, dict):
                 continue
             txt = doc.get("content") or doc.get("markdown") or doc.get("text")
             if isinstance(txt, str) and txt.strip():
                 chunks.append(txt.strip())
-            chunks.extend(_extract_from_pages(doc.get("pages")))
-        if chunks:
-            return "\n".join(chunks)
+                block_count += 1
+            _collect_pages(doc.get("pages"))
 
-    return ""
+    return "\n".join(chunks), page_count, block_count
+
+
+def _extract_text_from_results(results: Any) -> str:
+    text, _, _ = _extract_structured_from_results(results)
+    return text
 
 
 class SarvamVisionClient:
@@ -203,7 +210,7 @@ class SarvamVisionClient:
             )
 
         duration_ms = int((time.perf_counter() - started) * 1000)
-        extracted_text = _extract_text_from_results(results)
+        extracted_text, page_count, block_count = _extract_structured_from_results(results)
         return ProductCallResult(
             outcome="succeeded",
             http_status=200,
@@ -216,6 +223,8 @@ class SarvamVisionClient:
                 "output_format": output_format,
                 "language": language,
                 "extracted_text": extracted_text,
+                "page_count": page_count,
+                "block_count": block_count,
                 "usage": status_payload.get("usage"),
             },
         )

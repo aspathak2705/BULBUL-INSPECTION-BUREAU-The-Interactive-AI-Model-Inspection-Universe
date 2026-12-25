@@ -81,6 +81,7 @@ class DocumentInspectionService:
         file_bytes: bytes,
         language: str = "en",
         inspection_id: Optional[str] = None,
+        case_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         safe_name = Path(original_filename or "upload.pdf").name
         ext = Path(safe_name).suffix.lower()
@@ -119,13 +120,34 @@ class DocumentInspectionService:
         execution_id = str(uuid4())
         created_at = _utc_now()
         extracted_text = (
-            result.output.get("extracted_text", "") if result.outcome == "succeeded" else ""
+            (result.output.get("extracted_text") or "")
+            if result.outcome == "succeeded"
+            else ""
+        )
+        page_count = (
+            result.output.get("page_count") if result.outcome == "succeeded" else None
+        )
+        block_count = (
+            result.output.get("block_count") if result.outcome == "succeeded" else None
         )
         extracted_phrases = extract_usable_phrases(extracted_text)
         job_id = result.output.get("job_id") if result.outcome == "succeeded" else None
 
+        # Never report success if Document AI returned empty/null extracted text
+        final_status = result.outcome
+        final_error_code = result.error_code
+        final_error_message = result.error_message
+        if final_status == "succeeded" and not extracted_text.strip():
+            final_status = "failed"
+            final_error_code = "empty_extraction"
+            final_error_message = (
+                "Sarvam Vision completed the job, but no extractable text was parsed from the result."
+            )
+
         input_payload = {
             "document_id": document_id,
+            "case_id": case_id,
+            "department_id": "document_intelligence",
             "original_filename": safe_name,
             "mime_type": mime_type,
             "file_size_bytes": len(file_bytes),
@@ -137,6 +159,8 @@ class DocumentInspectionService:
             {
                 **result.output,
                 "extracted_phrase_count": len(extracted_phrases),
+                "page_count": page_count,
+                "block_count": block_count,
             }
             if result.outcome == "succeeded"
             else None
@@ -147,12 +171,16 @@ class DocumentInspectionService:
             execution_id,
             {
                 "execution_id": execution_id,
+                "case_id": case_id,
+                "department_id": "document_intelligence",
                 "product_key": "sarvam_vision",
                 "model_id": self._vision.model,
-                "status": result.outcome,
+                "status": final_status,
                 "input": input_payload,
                 "output_summary": {
                     "job_id": job_id,
+                    "page_count": page_count,
+                    "block_count": block_count,
                     "extracted_char_count": len(extracted_text),
                     "extracted_phrase_count": len(extracted_phrases),
                 },
@@ -160,8 +188,8 @@ class DocumentInspectionService:
                 "http_status": result.http_status,
                 "duration_ms": result.duration_ms,
                 "warnings": result.warnings,
-                "error_code": result.error_code,
-                "error_message": result.error_message,
+                "error_code": final_error_code,
+                "error_message": final_error_message,
                 "created_at": created_at,
             },
         )
@@ -172,19 +200,24 @@ class DocumentInspectionService:
             product_key="sarvam_vision",
             model_id=self._vision.model,
             operation="doc_ai.parse",
-            status=result.outcome,
+            status=final_status,
             language_code=language,
             input_ref=f"document:{document_id}",
             input_payload=input_payload,
             output_payload=output_payload,
-            metrics={"extracted_phrase_count": len(extracted_phrases)},
+            metrics={
+                "page_count": page_count,
+                "block_count": block_count,
+                "extracted_char_count": len(extracted_text),
+                "extracted_phrase_count": len(extracted_phrases),
+            },
             evidence_path=evidence_path,
             http_status=result.http_status,
             api_request_id=result.api_request_id,
             warnings=result.warnings,
             duration_ms=result.duration_ms,
-            error_code=result.error_code,
-            error_message=result.error_message,
+            error_code=final_error_code,
+            error_message=final_error_message,
             error_details=result.error_details,
             created_at=created_at,
         )
@@ -202,6 +235,9 @@ class DocumentInspectionService:
             extracted_text=extracted_text or None,
             extracted_phrases=extracted_phrases,
             created_at=created_at,
+            case_id=case_id,
+            page_count=page_count,
+            block_count=block_count,
         )
 
         doc_rec = self._exec_repo.get_document(document_id)

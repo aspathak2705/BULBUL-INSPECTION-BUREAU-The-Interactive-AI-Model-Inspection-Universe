@@ -119,6 +119,18 @@ def _apply_additive_migrations(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS idx_inspections_case_id ON inspections(case_id);")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_inspections_department_id ON inspections(department_id);")
 
+    doc_cols = {
+        row[1]
+        for row in conn.execute("PRAGMA table_info(document_artifacts)").fetchall()
+    }
+    if "case_id" not in doc_cols:
+        conn.execute("ALTER TABLE document_artifacts ADD COLUMN case_id TEXT REFERENCES cases(id) ON DELETE SET NULL;")
+    if "page_count" not in doc_cols:
+        conn.execute("ALTER TABLE document_artifacts ADD COLUMN page_count INTEGER;")
+    if "block_count" not in doc_cols:
+        conn.execute("ALTER TABLE document_artifacts ADD COLUMN block_count INTEGER;")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_doc_artifacts_case_id ON document_artifacts(case_id);")
+
 
 def init_db(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
