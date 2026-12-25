@@ -30,9 +30,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
+    allowed_origins = {resolved_settings.frontend_url.rstrip("/")}
+    if "://localhost:" in resolved_settings.frontend_url:
+        allowed_origins.add(
+            resolved_settings.frontend_url.replace("://localhost:", "://127.0.0.1:").rstrip("/")
+        )
+    elif "://127.0.0.1:" in resolved_settings.frontend_url:
+        allowed_origins.add(
+            resolved_settings.frontend_url.replace("://127.0.0.1:", "://localhost:").rstrip("/")
+        )
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[resolved_settings.frontend_url],
+        allow_origins=sorted(allowed_origins),
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],

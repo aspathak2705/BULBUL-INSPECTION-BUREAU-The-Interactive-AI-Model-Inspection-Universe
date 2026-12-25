@@ -92,4 +92,9 @@ def get_inspection_audio(
     if resolved is None:
         raise HTTPException(status_code=404, detail="Audio artifact not found.")
     file_path, mime_type = resolved
-    return FileResponse(path=file_path, media_type=mime_type, filename=file_path.name)
+    return FileResponse(
+        path=file_path,
+        media_type=mime_type,
+        filename=file_path.name,
+        content_disposition_type="inline",
+    )
