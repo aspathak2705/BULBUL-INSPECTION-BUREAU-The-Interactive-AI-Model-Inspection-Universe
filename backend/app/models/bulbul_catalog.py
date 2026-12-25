@@ -54,6 +54,48 @@ SUPPORTED_SPEAKERS: List[SpeakerOption] = [
         "language_codes": ["hi-IN"],
         "style": "devotional",
     },
+    {
+        "id": "arnab_bn_conversation",
+        "label": "Arnab (Bengali · Conversation)",
+        "language_codes": ["bn-IN"],
+        "style": "conversation",
+    },
+    {
+        "id": "pooja_gu_customer",
+        "label": "Pooja (Gujarati · Customer)",
+        "language_codes": ["gu-IN"],
+        "style": "customer",
+    },
+    {
+        "id": "chaitra_kn_conversation",
+        "label": "Chaitra (Kannada · Conversation)",
+        "language_codes": ["kn-IN"],
+        "style": "conversation",
+    },
+    {
+        "id": "ishita_mr_conversational",
+        "label": "Ishita (Marathi · Conversational)",
+        "language_codes": ["mr-IN"],
+        "style": "conversational",
+    },
+    {
+        "id": "anand_pa_customer",
+        "label": "Anand (Punjabi · Customer)",
+        "language_codes": ["pa-IN"],
+        "style": "customer",
+    },
+    {
+        "id": "gokul_ta_narration",
+        "label": "Gokul (Tamil · Narration)",
+        "language_codes": ["ta-IN"],
+        "style": "narration",
+    },
+    {
+        "id": "kavitha_te_conversation",
+        "label": "Kavitha (Telugu · Conversation)",
+        "language_codes": ["te-IN"],
+        "style": "conversation",
+    },
 ]
 
 SUPPORTED_LANGUAGE_CODES = {item["code"] for item in SUPPORTED_LANGUAGES}

@@ -46,6 +46,48 @@ export const SUPPORTED_SPEAKERS: SpeakerOption[] = [
     languageCodes: ["hi-IN"],
     style: "devotional",
   },
+  {
+    id: "arnab_bn_conversation",
+    label: "Arnab (Bengali · Conversation)",
+    languageCodes: ["bn-IN"],
+    style: "conversation",
+  },
+  {
+    id: "pooja_gu_customer",
+    label: "Pooja (Gujarati · Customer)",
+    languageCodes: ["gu-IN"],
+    style: "customer",
+  },
+  {
+    id: "chaitra_kn_conversation",
+    label: "Chaitra (Kannada · Conversation)",
+    languageCodes: ["kn-IN"],
+    style: "conversation",
+  },
+  {
+    id: "ishita_mr_conversational",
+    label: "Ishita (Marathi · Conversational)",
+    languageCodes: ["mr-IN"],
+    style: "conversational",
+  },
+  {
+    id: "anand_pa_customer",
+    label: "Anand (Punjabi · Customer)",
+    languageCodes: ["pa-IN"],
+    style: "customer",
+  },
+  {
+    id: "gokul_ta_narration",
+    label: "Gokul (Tamil · Narration)",
+    languageCodes: ["ta-IN"],
+    style: "narration",
+  },
+  {
+    id: "kavitha_te_conversation",
+    label: "Kavitha (Telugu · Conversation)",
+    languageCodes: ["te-IN"],
+    style: "conversation",
+  },
 ];
 
 export function getCompatibleSpeakers(languageCode: string): SpeakerOption[] {

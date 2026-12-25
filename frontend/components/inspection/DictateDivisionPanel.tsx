@@ -230,8 +230,14 @@ export function DictateDivisionPanel({ onClose }: { onClose: () => void }) {
             <option value="en-IN">English (en-IN)</option>
             <option value="hi-IN">Hindi (hi-IN)</option>
             <option value="bn-IN">Bengali (bn-IN)</option>
-            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="gu-IN">Gujarati (gu-IN)</option>
+            <option value="kn-IN">Kannada (kn-IN)</option>
+            <option value="ml-IN">Malayalam (ml-IN)</option>
             <option value="mr-IN">Marathi (mr-IN)</option>
+            <option value="od-IN">Odia (od-IN)</option>
+            <option value="pa-IN">Punjabi (pa-IN)</option>
+            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
             <option value="auto">Auto-detect</option>
           </select>
         </div>

@@ -253,9 +253,15 @@ export function DocumentIntelligencePanel({ onClose }: { onClose: () => void }) 
             >
               <option value="en">English (en)</option>
               <option value="hi">Hindi (hi)</option>
-              <option value="ta">Tamil (ta)</option>
               <option value="bn">Bengali (bn)</option>
+              <option value="gu">Gujarati (gu)</option>
+              <option value="kn">Kannada (kn)</option>
+              <option value="ml">Malayalam (ml)</option>
               <option value="mr">Marathi (mr)</option>
+              <option value="or">Odia (or)</option>
+              <option value="pa">Punjabi (pa)</option>
+              <option value="ta">Tamil (ta)</option>
+              <option value="te">Telugu (te)</option>
             </select>
           </div>
         </div>
