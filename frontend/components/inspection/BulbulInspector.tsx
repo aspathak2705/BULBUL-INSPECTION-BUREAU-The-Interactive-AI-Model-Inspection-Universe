@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { AudioWaveform } from "@/components/inspection/AudioWaveform";
 import {
   fetchBackendHealth,
   fetchBulbulStatus,
@@ -367,6 +368,9 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
                 Saved Audio Artifact ({latestRecord.audio_artifact.file_size_bytes} bytes ·{" "}
                 {latestRecord.audio_artifact.mime_type})
               </p>
+              <AudioWaveform
+                src={getAudioFullUrl(latestRecord.audio_artifact.audio_url)}
+              />
               <audio
                 controls
                 muted={audioMuted}

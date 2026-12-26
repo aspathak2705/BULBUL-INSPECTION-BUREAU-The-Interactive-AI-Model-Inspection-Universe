@@ -6,10 +6,18 @@
 import type { BureauHudSnapshot } from "@/game/scenes/BureauScene";
 import type { InteractablePoint } from "@/game/world/bureauLayout";
 
+export type DepartmentLiveStatus =
+  | "completed"
+  | "failed"
+  | "blocked"
+  | "in_progress"
+  | "not_started";
+
 export type BureauEventMap = {
   "hud:update": BureauHudSnapshot;
   "interaction:open": { point: InteractablePoint };
   "interaction:close": void;
+  "dept:status": Record<string, DepartmentLiveStatus>;
 };
 
 type Listener<T> = (payload: T) => void;

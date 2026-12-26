@@ -34,6 +34,48 @@ interface BureauDivisionsProps {
   onSendToBulbul: (text: string, languageCode?: string) => void;
 }
 
+type DiffToken = { word: string; kind: "match" | "del" | "ins" };
+
+function computeWordDiff(reference: string, hypothesis: string): DiffToken[] {
+  const norm = (s: string) =>
+    s
+      .normalize("NFC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\s]+/gu, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  const a = norm(reference);
+  const b = norm(hypothesis);
+  const n = a.length;
+  const m = b.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const out: DiffToken[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      out.push({ word: a[i], kind: "match" });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      out.push({ word: a[i], kind: "del" });
+      i++;
+    } else {
+      out.push({ word: b[j], kind: "ins" });
+      j++;
+    }
+  }
+  while (i < n) out.push({ word: a[i++], kind: "del" });
+  while (j < m) out.push({ word: b[j++], kind: "ins" });
+  return out;
+}
+
 export function BureauDivisions({ onSendToBulbul }: BureauDivisionsProps) {
   const [tab, setTab] = useState<DivisionTab>("registry");
   const [catalog, setCatalog] = useState<CatalogProduct[]>([]);
@@ -412,6 +454,51 @@ export function BureauDivisions({ onSendToBulbul }: BureauDivisionsProps) {
                     <div className="status-card">
                       <span className="meta-label">Saaras V4 Transcript</span>
                       <p>{String(saarasResult.output_payload?.transcript || "")}</p>
+                    </div>
+                  </div>
+                  <div className="status-card" style={{ marginTop: "0.6rem" }}>
+                    <span className="meta-label">
+                      Word-Level Diff (Green Match · Amber Missing · Red Extra/Sub)
+                    </span>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "0.3rem",
+                        marginTop: "0.35rem",
+                      }}
+                    >
+                      {computeWordDiff(
+                        String(saarasResult.output_payload?.original_text || ""),
+                        String(saarasResult.output_payload?.transcript || "")
+                      ).map((tok, idx) => (
+                        <span
+                          key={`${tok.word}-${idx}`}
+                          style={{
+                            fontSize: "0.78rem",
+                            padding: "0.1rem 0.4rem",
+                            borderRadius: "3px",
+                            fontFamily: "var(--font-mono), monospace",
+                            background:
+                              tok.kind === "match"
+                                ? "rgba(109,140,93,0.2)"
+                                : tok.kind === "del"
+                                  ? "rgba(201,154,75,0.2)"
+                                  : "rgba(196,84,63,0.24)",
+                            border: `1px solid ${
+                              tok.kind === "match"
+                                ? "var(--moss)"
+                                : tok.kind === "del"
+                                  ? "var(--brass)"
+                                  : "var(--vermilion)"
+                            }`,
+                            textDecoration:
+                              tok.kind === "del" ? "line-through" : "none",
+                          }}
+                        >
+                          {tok.word}
+                        </span>
+                      ))}
                     </div>
                   </div>
                   {saarasResult.metrics && (

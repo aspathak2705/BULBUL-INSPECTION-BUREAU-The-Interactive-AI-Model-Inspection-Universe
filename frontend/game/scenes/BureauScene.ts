@@ -51,6 +51,8 @@ export class BureauScene extends Phaser.Scene {
   private propColliders?: Phaser.Physics.Arcade.StaticGroup;
   private lanternGlows: Phaser.GameObjects.Rectangle[] = [];
   private terminalBeacons: Phaser.GameObjects.Arc[] = [];
+  private beaconByDept: Map<string, Phaser.GameObjects.Arc> = new Map();
+  private unsubDeptStatus?: () => void;
   private reducedMotion = false;
   private pulseTime = 0;
   private lastHudEmit = 0;
@@ -123,11 +125,35 @@ export class BureauScene extends Phaser.Scene {
     cam.startFollow(this.player.sprite, true, 0.14, 0.14);
     cam.roundPixels = true;
 
+    this.unsubDeptStatus = this.initData.bridge?.on("dept:status", (statuses) => {
+      for (const [deptId, st] of Object.entries(statuses)) {
+        const ring = this.beaconByDept.get(deptId);
+        if (!ring) continue;
+        const color =
+          st === "completed"
+            ? 0x6d8c5d // moss green
+            : st === "failed"
+              ? 0xc4543f // vermilion red
+              : st === "blocked"
+                ? 0xc99a4b // antique brass
+                : st === "in_progress"
+                  ? 0x5ca4a9 // calm teal
+                  : null;
+        if (color !== null) {
+          ring.setFillStyle(color, 0.28);
+          ring.setStrokeStyle(2, color, 0.92);
+        }
+      }
+    });
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.unsubDeptStatus?.();
+      this.unsubDeptStatus = undefined;
       this.interactions?.destroy();
       this.player?.destroy();
       this.lanternGlows = [];
       this.terminalBeacons = [];
+      this.beaconByDept.clear();
     });
 
     this.emitHud(true);
@@ -359,6 +385,9 @@ export class BureauScene extends Phaser.Scene {
         .setStrokeStyle(2, color, 0.65)
         .setDepth(-40);
       this.terminalBeacons.push(ring);
+      if (pt.departmentId) {
+        this.beaconByDept.set(pt.departmentId, ring);
+      }
     }
   }
 

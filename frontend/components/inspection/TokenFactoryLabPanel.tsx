@@ -36,6 +36,106 @@ export function TokenFactoryLabPanel({ onClose }: { onClose: () => void }) {
   const [singleResult, setSingleResult] = useState<ProductExecution | null>(null);
   const [compareResult, setCompareResult] =
     useState<TokenFactoryCompareResponse | null>(null);
+  const [suiteResults, setSuiteResults] = useState<
+    Array<{
+      benchmarkId: string;
+      title: string;
+      winner: "tf" | "105b" | "draw" | "inconclusive";
+      reason: string;
+    }>
+  >([]);
+
+  function scoreHeadToHead(
+    a: ProductExecution,
+    b: ProductExecution
+  ): { winner: "tf" | "105b" | "draw" | "inconclusive"; label: string; reason: string } {
+    if (a.status !== "succeeded" || b.status !== "succeeded") {
+      return {
+        winner: "inconclusive",
+        label: "INCONCLUSIVE",
+        reason:
+          "One or both models did not succeed; operational failures never count as capability losses.",
+      };
+    }
+    const validA = a.metrics?.json_valid ? 1 : 0;
+    const validB = b.metrics?.json_valid ? 1 : 0;
+    const compA = Number(a.metrics?.field_completeness ?? 0);
+    const compB = Number(b.metrics?.field_completeness ?? 0);
+    if (validA !== validB) {
+      return validA > validB
+        ? { winner: "tf", label: `WIN: ${a.model_id}`, reason: "Strict JSON schema validity." }
+        : { winner: "105b", label: `WIN: ${b.model_id}`, reason: "Strict JSON schema validity." };
+    }
+    if (compA !== compB) {
+      return compA > compB
+        ? {
+            winner: "tf",
+            label: `WIN: ${a.model_id}`,
+            reason: `Field completeness (${Math.round(compA * 100)}% vs ${Math.round(compB * 100)}%).`,
+          }
+        : {
+            winner: "105b",
+            label: `WIN: ${b.model_id}`,
+            reason: `Field completeness (${Math.round(compB * 100)}% vs ${Math.round(compA * 100)}%).`,
+          };
+    }
+    if (a.duration_ms !== b.duration_ms) {
+      return a.duration_ms < b.duration_ms
+        ? {
+            winner: "tf",
+            label: `WIN: ${a.model_id}`,
+            reason: `Tie-break latency (${a.duration_ms} ms vs ${b.duration_ms} ms).`,
+          }
+        : {
+            winner: "105b",
+            label: `WIN: ${b.model_id}`,
+            reason: `Tie-break latency (${b.duration_ms} ms vs ${a.duration_ms} ms).`,
+          };
+    }
+    return {
+      winner: "draw",
+      label: "DRAW",
+      reason: "Identical validity, completeness, and latency.",
+    };
+  }
+
+  async function handleRunSuite() {
+    if (benchmarks.length === 0) return;
+    setErrorMsg(null);
+    setUiState("loading");
+    setSingleResult(null);
+    setCompareResult(null);
+    setSuiteResults([]);
+    const collected: Array<{
+      benchmarkId: string;
+      title: string;
+      winner: "tf" | "105b" | "draw" | "inconclusive";
+      reason: string;
+    }> = [];
+    try {
+      for (const b of benchmarks) {
+        const res = await compareTokenFactoryWith105b({
+          model_id: selectedModel,
+          benchmark_id: b.id,
+          prompt: b.default_prompt,
+          case_id: activeCaseId || undefined,
+        });
+        const scored = scoreHeadToHead(res.token_factory_model, res.sarvam_105b);
+        collected.push({
+          benchmarkId: b.id,
+          title: b.title,
+          winner: scored.winner,
+          reason: scored.reason,
+        });
+        setSuiteResults([...collected]);
+      }
+      setUiState("succeeded");
+      await refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Suite run failed.");
+      setUiState("failed");
+    }
+  }
 
   async function refresh() {
     try {
@@ -291,6 +391,14 @@ export function TokenFactoryLabPanel({ onClose }: { onClose: () => void }) {
         >
           Compare vs Sarvam 105B
         </button>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={handleRunSuite}
+          disabled={uiState === "loading" || benchmarks.length === 0}
+        >
+          Run {benchmarks.length}-Prompt Suite
+        </button>
       </div>
 
       {errorMsg && (
@@ -308,27 +416,9 @@ export function TokenFactoryLabPanel({ onClose }: { onClose: () => void }) {
       {compareResult && (() => {
         const a = compareResult.token_factory_model;
         const b = compareResult.sarvam_105b;
-        let outcome = "INCONCLUSIVE";
-        let reason = "One or both models did not succeed; operational failures never count as capability losses.";
-        if (a.status === "succeeded" && b.status === "succeeded") {
-          const validA = a.metrics?.json_valid ? 1 : 0;
-          const validB = b.metrics?.json_valid ? 1 : 0;
-          const compA = Number(a.metrics?.field_completeness ?? 0);
-          const compB = Number(b.metrics?.field_completeness ?? 0);
-          if (validA !== validB) {
-            outcome = validA > validB ? `WIN: ${a.model_id}` : `WIN: ${b.model_id}`;
-            reason = "Decided by strict JSON schema validity.";
-          } else if (compA !== compB) {
-            outcome = compA > compB ? `WIN: ${a.model_id}` : `WIN: ${b.model_id}`;
-            reason = `Decided by required field completeness (${Math.round(compA * 100)}% vs ${Math.round(compB * 100)}%).`;
-          } else if (a.duration_ms !== b.duration_ms) {
-            outcome = a.duration_ms < b.duration_ms ? `WIN: ${a.model_id}` : `WIN: ${b.model_id}`;
-            reason = `Correctness tied — latency tie-breaker (${a.duration_ms} ms vs ${b.duration_ms} ms).`;
-          } else {
-            outcome = "DRAW";
-            reason = "Identical validity, completeness, and latency.";
-          }
-        }
+        const scored = scoreHeadToHead(a, b);
+        const outcome = scored.label;
+        const reason = scored.reason;
         return (
           <div style={{ marginTop: "0.7rem" }}>
             <div
@@ -350,6 +440,29 @@ export function TokenFactoryLabPanel({ onClose }: { onClose: () => void }) {
             <p className="meta-sub" style={{ marginTop: "0.35rem" }}>
               {compareResult.comparison_note}
             </p>
+          </div>
+        );
+      })()}
+
+      {suiteResults.length > 0 && (() => {
+        const tfWins = suiteResults.filter((r) => r.winner === "tf").length;
+        const s105Wins = suiteResults.filter((r) => r.winner === "105b").length;
+        const draws = suiteResults.filter((r) => r.winner === "draw").length;
+        const inconc = suiteResults.filter((r) => r.winner === "inconclusive").length;
+        return (
+          <div className="status-card" style={{ marginTop: "0.7rem", borderColor: "var(--brass)" }}>
+            <span className="pixel-label">
+              SUITE SCOREBOARD (n={suiteResults.length}) · {selectedModel}: {tfWins} · sarvam-105b: {s105Wins} · Draw: {draws} · Inconclusive: {inconc}
+            </span>
+            <ul className="history-list" style={{ marginTop: "0.4rem" }}>
+              {suiteResults.map((r) => (
+                <li key={r.benchmarkId} className="history-item">
+                  <strong>{r.title}</strong>
+                  <code>{r.winner.toUpperCase()}</code>
+                  <span className="meta-sub">{r.reason}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         );
       })()}

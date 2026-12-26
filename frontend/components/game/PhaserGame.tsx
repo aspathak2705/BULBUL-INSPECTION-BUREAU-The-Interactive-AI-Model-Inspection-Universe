@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { CoordinatorDialogue } from "@/components/game/CoordinatorDialogue";
 import { DepartmentTerminal } from "@/components/inspection/DepartmentTerminal";
-import { BureauEventBridge } from "@/game/events/bureauBridge";
+import {
+  BureauEventBridge,
+  type DepartmentLiveStatus,
+} from "@/game/events/bureauBridge";
+import { fetchCaseDossier, fetchCases } from "@/lib/api";
 import type { BureauHudSnapshot } from "@/game/scenes/BureauScene";
 import type { InteractablePoint } from "@/game/world/bureauLayout";
 import { COORDINATOR_DIALOGUES } from "@/game/world/coordinatorDialogues";
@@ -80,6 +84,7 @@ export function PhaserGame() {
           isLocked: () => dialogOpenRef.current,
         });
         setStatus("ready");
+        void syncBeaconStatuses(bridge);
       } catch (err) {
         if (!cancelled) {
           setStatus("error");
@@ -108,9 +113,34 @@ export function PhaserGame() {
     };
   }, []);
 
+  async function syncBeaconStatuses(bridge: BureauEventBridge | null) {
+    if (!bridge) return;
+    try {
+      const cases = await fetchCases(1);
+      if (cases.length === 0) return;
+      const dossier = await fetchCaseDossier(cases[0].id);
+      const map: Record<string, DepartmentLiveStatus> = {};
+      for (const d of dossier.department_tracker) {
+        if (
+          d.status === "completed" ||
+          d.status === "failed" ||
+          d.status === "blocked" ||
+          d.status === "in_progress" ||
+          d.status === "not_started"
+        ) {
+          map[d.department_id] = d.status;
+        }
+      }
+      bridge.emit("dept:status", map);
+    } catch {
+      // Non-fatal: keep default beacon colors if backend unreachable
+    }
+  }
+
   function handleCloseTerminal() {
     setActivePoint(null);
     bridgeRef.current?.emit("interaction:close", undefined);
+    void syncBeaconStatuses(bridgeRef.current);
     containerRef.current?.focus();
   }
 
