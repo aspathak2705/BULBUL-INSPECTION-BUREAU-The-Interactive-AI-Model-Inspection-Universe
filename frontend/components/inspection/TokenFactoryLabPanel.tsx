@@ -305,17 +305,54 @@ export function TokenFactoryLabPanel({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
-      {compareResult && (
-        <div style={{ marginTop: "0.7rem" }}>
-          <div className="compare-grid">
-            {renderResultCard(compareResult.token_factory_model, "TOKEN FACTORY")}
-            {renderResultCard(compareResult.sarvam_105b, "SARVAM 105B")}
+      {compareResult && (() => {
+        const a = compareResult.token_factory_model;
+        const b = compareResult.sarvam_105b;
+        let outcome = "INCONCLUSIVE";
+        let reason = "One or both models did not succeed; operational failures never count as capability losses.";
+        if (a.status === "succeeded" && b.status === "succeeded") {
+          const validA = a.metrics?.json_valid ? 1 : 0;
+          const validB = b.metrics?.json_valid ? 1 : 0;
+          const compA = Number(a.metrics?.field_completeness ?? 0);
+          const compB = Number(b.metrics?.field_completeness ?? 0);
+          if (validA !== validB) {
+            outcome = validA > validB ? `WIN: ${a.model_id}` : `WIN: ${b.model_id}`;
+            reason = "Decided by strict JSON schema validity.";
+          } else if (compA !== compB) {
+            outcome = compA > compB ? `WIN: ${a.model_id}` : `WIN: ${b.model_id}`;
+            reason = `Decided by required field completeness (${Math.round(compA * 100)}% vs ${Math.round(compB * 100)}%).`;
+          } else if (a.duration_ms !== b.duration_ms) {
+            outcome = a.duration_ms < b.duration_ms ? `WIN: ${a.model_id}` : `WIN: ${b.model_id}`;
+            reason = `Correctness tied — latency tie-breaker (${a.duration_ms} ms vs ${b.duration_ms} ms).`;
+          } else {
+            outcome = "DRAW";
+            reason = "Identical validity, completeness, and latency.";
+          }
+        }
+        return (
+          <div style={{ marginTop: "0.7rem" }}>
+            <div
+              className="status-card"
+              style={{
+                marginBottom: "0.55rem",
+                borderColor: outcome === "INCONCLUSIVE" ? "var(--brass)" : "var(--moss)",
+              }}
+            >
+              <span className="pixel-label">HEAD-TO-HEAD RESULT · {outcome}</span>
+              <span className="meta-sub">
+                {reason} <em>(n=1 sample — indicative, not statistically conclusive)</em>
+              </span>
+            </div>
+            <div className="compare-grid">
+              {renderResultCard(a, "TOKEN FACTORY")}
+              {renderResultCard(b, "SARVAM 105B")}
+            </div>
+            <p className="meta-sub" style={{ marginTop: "0.35rem" }}>
+              {compareResult.comparison_note}
+            </p>
           </div>
-          <p className="meta-sub" style={{ marginTop: "0.35rem" }}>
-            {compareResult.comparison_note}
-          </p>
-        </div>
-      )}
+        );
+      })()}
 
       {history.length > 0 && (
         <div className="history-section" style={{ marginTop: "0.75rem" }}>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   analyzeEmotionFadeSaaras,
+  createCase,
   fetchCaseDossier,
   fetchCases,
   fetchOrchestratorRuns,
@@ -10,7 +11,9 @@ import {
   formatApiError,
   generateCaseDossierPdf,
   getDossierPdfDownloadUrl,
+  runDepartmentInspection,
   runEmotionFadeInvestigation,
+  runSaarasTranscribe,
   runTranslationSpeechChain,
   submitHumanReview,
   type CaseDossierSummary,
@@ -76,6 +79,46 @@ export function CentralAuthorityPanel({ onClose }: { onClose?: () => void } = {}
   useEffect(() => {
     if (caseId) refreshCase(caseId);
   }, [caseId]);
+
+  async function handleRunQuickDemo() {
+    setBusy("quickdemo");
+    setErrorMsg(null);
+    setStatusMsg("Creating live showcase case…");
+    try {
+      const created = await createCase({
+        title: "Chief Inspector Live Quick Demo",
+        description:
+          "Real end-to-end inspection: Bulbul V4 Pro TTS → Saaras V4 STT (WER/CER) → PDF dossier.",
+        model: "bulbul:v4-pro",
+      });
+      setStatusMsg("Running real Bulbul V4 Pro generation…");
+      const ins = await runDepartmentInspection("bulbul_breaker", {
+        case_id: created.id,
+        text: "Welcome to the Sarvam AI Inspection Bureau. Every model deserves a careful inspection.",
+        target_language_code: "en-IN",
+        speaker: "simran_en_customer",
+        speech_sample_rate: 22050,
+        output_audio_codec: "wav",
+        scenario_id: "baseline",
+      });
+      if (ins.status === "succeeded") {
+        setStatusMsg("Running real Saaras V4 transcription & WER/CER…");
+        await runSaarasTranscribe(ins.id, "transcribe");
+      }
+      setStatusMsg("Generating official ReportLab PDF dossier…");
+      const rep = await generateCaseDossierPdf(created.id);
+      setCases((prev) => [created, ...prev]);
+      setCaseId(created.id);
+      await refreshCase(created.id);
+      setStatusMsg(
+        `Live Quick Demo complete: verdict ${rep.verdict}, PDF v${rep.version} ready.`
+      );
+    } catch (err) {
+      setErrorMsg(formatApiError(err, "Quick Demo failed."));
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function handleGeneratePdf() {
     if (!caseId) return;
@@ -228,10 +271,22 @@ export function CentralAuthorityPanel({ onClose }: { onClose?: () => void } = {}
 
       {errorMsg && <div className="status-banner status-failed">{errorMsg}</div>}
       {!errorMsg && cases.length === 0 && (
-        <div className="callout callout-blocked" style={{ marginTop: "0.5rem" }}>
-          <strong>No cases registered yet.</strong> Open any department terminal in the
-          Bureau (or generate a sample in Flagship Division) to create your first case
-          and unlock dossiers, verdicts, and PDF exports.
+        <div className="callout callout-blocked" style={{ marginTop: "0.5rem", display: "grid", gap: "0.45rem" }}>
+          <span>
+            <strong>No cases registered yet.</strong> Start a real end-to-end showcase
+            case (Bulbul V4 Pro → Saaras V4 → PDF dossier) in one click.
+          </span>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={busy === "quickdemo"}
+            onClick={handleRunQuickDemo}
+            style={{ justifySelf: "start" }}
+          >
+            {busy === "quickdemo"
+              ? "Running Real APIs…"
+              : "Run Live Quick Demo (Real APIs)"}
+          </button>
         </div>
       )}
       {statusMsg && (
