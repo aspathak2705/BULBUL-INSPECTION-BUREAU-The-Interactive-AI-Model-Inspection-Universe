@@ -1195,3 +1195,169 @@ code {
     padding-right: 0;
   }
 }
+
+/* ---- Guided 3-Division Sidebar Navigation ---- */
+.bureau-division-nav {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.bureau-nav-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.48rem 0.6rem;
+  background: rgba(24, 16, 11, 0.9);
+  border: 1px solid rgba(196, 152, 82, 0.35);
+  color: #f3e6cf;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.bureau-nav-card:hover,
+.bureau-nav-card:focus-visible {
+  border-color: #e6b85c;
+  background: rgba(48, 32, 20, 0.94);
+  outline: none;
+}
+
+.bureau-nav-card-active {
+  border-color: #f2c97d;
+  background: rgba(68, 42, 24, 0.95);
+  box-shadow: inset 3px 0 0 #f2c97d;
+}
+
+.bureau-nav-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.bureau-nav-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.bureau-nav-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: #f9e6b3;
+}
+
+.bureau-nav-desc {
+  font-size: 0.68rem;
+  color: rgba(243, 230, 207, 0.78);
+  line-height: 1.25;
+}
+
+/* ---- RPG Coordinator Dialogue Box ---- */
+.rpg-dialogue-card {
+  pointer-events: auto;
+  display: flex;
+  gap: 0.95rem;
+  width: 100%;
+  max-width: 720px;
+  padding: 0.85rem 1rem;
+  background: rgba(24, 14, 18, 0.97);
+  border: 2px solid #e6b85c;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+  animation: rpg-dialogue-in 0.16s ease-out;
+}
+
+.rpg-dialogue-portrait-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.rpg-dialogue-portrait {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  background: rgba(45, 28, 34, 0.8);
+  border: 1px solid rgba(226, 180, 96, 0.55);
+  padding: 2px;
+}
+
+.rpg-dialogue-role {
+  font-size: 0.64rem;
+  text-align: center;
+  color: rgba(249, 230, 179, 0.8);
+  line-height: 1.2;
+}
+
+.rpg-dialogue-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rpg-dialogue-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rpg-dialogue-speaker {
+  margin: 0.1rem 0 0;
+  font-size: 1rem;
+  color: #f9e6b3;
+}
+
+.rpg-dialogue-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: #fff6e6;
+  min-height: 2.8em;
+}
+
+.rpg-dialogue-caret {
+  display: inline-block;
+  margin-left: 0.35rem;
+  color: #f2c97d;
+  animation: bureau-pulse 0.9s ease-in-out infinite;
+}
+
+.rpg-dialogue-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid rgba(226, 180, 96, 0.28);
+  padding-top: 0.45rem;
+}
+
+@keyframes rpg-dialogue-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .rpg-dialogue-card {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .rpg-dialogue-portrait-col {
+    flex-direction: row;
+    width: auto;
+    gap: 0.6rem;
+  }
+  .rpg-dialogue-portrait {
+    width: 56px;
+    height: 56px;
+  }
+}

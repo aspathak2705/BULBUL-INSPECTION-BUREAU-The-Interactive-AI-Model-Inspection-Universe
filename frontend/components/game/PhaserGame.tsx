@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CoordinatorDialogue } from "@/components/game/CoordinatorDialogue";
 import { DepartmentTerminal } from "@/components/inspection/DepartmentTerminal";
 import { BureauEventBridge } from "@/game/events/bureauBridge";
 import type { BureauHudSnapshot } from "@/game/scenes/BureauScene";
 import type { InteractablePoint } from "@/game/world/bureauLayout";
+import { COORDINATOR_DIALOGUES } from "@/game/world/coordinatorDialogues";
 
 export function PhaserGame() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -20,6 +22,7 @@ export function PhaserGame() {
     nearbyLabel: null,
   });
   const [activePoint, setActivePoint] = useState<InteractablePoint | null>(null);
+  const [modalMode, setModalMode] = useState<"dialogue" | "terminal">("dialogue");
 
   useEffect(() => {
     dialogOpenRef.current = activePoint !== null;
@@ -48,7 +51,10 @@ export function PhaserGame() {
       if (!cancelled) setHud(snapshot);
     });
     const unsubOpen = bridge.on("interaction:open", ({ point }) => {
-      if (!cancelled) setActivePoint(point);
+      if (!cancelled) {
+        setActivePoint(point);
+        setModalMode(COORDINATOR_DIALOGUES[point.id] ? "dialogue" : "terminal");
+      }
     });
 
     async function mountGame() {
@@ -138,10 +144,18 @@ export function PhaserGame() {
 
         {activePoint && (
           <div className="dialog-overlay">
-            <DepartmentTerminal
-              point={activePoint}
-              onClose={handleCloseTerminal}
-            />
+            {modalMode === "dialogue" && COORDINATOR_DIALOGUES[activePoint.id] ? (
+              <CoordinatorDialogue
+                spec={COORDINATOR_DIALOGUES[activePoint.id]}
+                onProceedToTerminal={() => setModalMode("terminal")}
+                onClose={handleCloseTerminal}
+              />
+            ) : (
+              <DepartmentTerminal
+                point={activePoint}
+                onClose={handleCloseTerminal}
+              />
+            )}
           </div>
         )}
       </div>
