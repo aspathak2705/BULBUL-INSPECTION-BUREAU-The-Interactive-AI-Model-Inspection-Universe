@@ -318,6 +318,18 @@ class CentralAuthorityService:
             if not runs:
                 return "not_started"
             return "completed" if any(r["status"] == "succeeded" for r in runs) else "failed"
+        if dept_id == "emotionos":
+            inv_runs = [v for v in investigations if v["department_id"] == "emotionos"]
+            ins_runs = [i for i in case_insps if i.get("department_id") == "emotionos"]
+            if not inv_runs and not ins_runs:
+                return "not_started"
+            if any(r["status"] == "succeeded" for r in ins_runs) or any(
+                r["status"] == "succeeded" for r in inv_runs
+            ):
+                return "completed"
+            if any(r["status"] == "blocked" for r in ins_runs):
+                return "blocked"
+            return "failed"
         runs = [i for i in case_insps if i.get("department_id") == dept_id]
         if not runs:
             return "not_started"

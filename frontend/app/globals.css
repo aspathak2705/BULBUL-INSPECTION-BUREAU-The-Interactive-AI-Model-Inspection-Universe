@@ -941,3 +941,21 @@ code {
     transition: none;
   }
 }
+
+.field-input {
+  background-color: #211710;
+  color: #f6e7c8;
+  border: 1px solid rgba(196, 152, 82, 0.55);
+  border-radius: 3px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.field-input:focus {
+  outline: 2px solid rgba(226, 180, 96, 0.65);
+  outline-offset: 1px;
+}
+
+.field-input::placeholder {
+  color: rgba(246, 231, 200, 0.45);
+}

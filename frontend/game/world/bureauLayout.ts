@@ -188,6 +188,18 @@ export const ROOM_ZONES: RoomZone[] = [
     signX: 19.5 * TILE_SIZE,
     signY: 26.8 * TILE_SIZE,
   },
+  {
+    id: "central_authority",
+    label: "Central Operations",
+    subtitle: "Central Inspection Authority · Dossiers & Verdicts",
+    tx: 40,
+    ty: 26,
+    tw: 25,
+    th: 9,
+    floorKey: "floor_wood_dark",
+    signX: 52.0 * TILE_SIZE,
+    signY: 26.8 * TILE_SIZE,
+  },
 ];
 
 /** Check whether tile (tx, ty) is a solid wall tile. */
@@ -224,9 +236,11 @@ export function isWallTile(tx: number, ty: number): boolean {
     return true;
   }
 
-  // Seal lower-east region south of Dictate Division & Content Studio
-  if (tx >= 39 && ty >= 26) {
-    return true;
+  // Separator wall at tx=39 between Sakura Courtyard and Central Operations
+  // Open 3-tile doorway at ty=29..31
+  if (tx === 39 && ty >= 26) {
+    const inAuthorityDoor = ty >= 29 && ty <= 31;
+    return !inAuthorityDoor;
   }
 
   // Interior vertical dividers between the 3 north inspection rooms
@@ -785,6 +799,18 @@ export const PROP_PLACEMENTS: PropPlacement[] = [
   { key: "floor_lantern", x: 22.0 * 32, y: 27.6 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
   { key: "floor_lantern", x: 17.0 * 32, y: 31.8 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
   { key: "floor_lantern", x: 22.0 * 32, y: 31.8 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
+
+  // ---- CENTRAL OPERATIONS / CENTRAL INSPECTION AUTHORITY (tx: 40..64, ty: 26..34) ----
+  { key: "desk_director", x: 52.0 * 32, y: 29.8 * 32, collider: { width: 84, height: 26, offsetY: -6 } },
+  { key: "desk_dual", x: 46.0 * 32, y: 31.8 * 32, collider: { width: 68, height: 22, offsetY: -6 } },
+  { key: "desk_dual", x: 58.0 * 32, y: 31.8 * 32, collider: { width: 68, height: 22, offsetY: -6 } },
+  { key: "filing_dark", x: 42.2 * 32, y: 28.0 * 32, collider: { width: 28, height: 18, offsetY: -4 } },
+  { key: "filing_dark", x: 43.6 * 32, y: 28.0 * 32, collider: { width: 28, height: 18, offsetY: -4 } },
+  { key: "bookshelf_tall", x: 60.8 * 32, y: 28.0 * 32, collider: { width: 42, height: 18, offsetY: -4 } },
+  { key: "server_tower", x: 63.0 * 32, y: 28.0 * 32, collider: { width: 28, height: 20, offsetY: -4 } },
+  { key: "plant_bamboo", x: 63.2 * 32, y: 33.4 * 32, collider: { width: 22, height: 14, offsetY: -4 } },
+  { key: "floor_lantern", x: 41.2 * 32, y: 33.2 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
+  { key: "floor_lantern", x: 52.0 * 32, y: 33.4 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
 ];
 
 export const INTERACTABLE_POINTS: InteractablePoint[] = [
@@ -890,6 +916,19 @@ export const INTERACTABLE_POINTS: InteractablePoint[] = [
     y: 21.4 * 32,
     radius: 78,
     beaconColor: 0xd97706,
+  },
+  {
+    id: "central_authority_terminal",
+    kind: "department",
+    departmentId: DEPARTMENT_IDS.CENTRAL_AUTHORITY,
+    label: "Central Authority Desk",
+    roomLabel: "Central Operations",
+    description:
+      "Consolidate case evidence, inspect deterministic verdicts, and export PDF dossiers.",
+    x: 52.0 * 32,
+    y: 30.2 * 32,
+    radius: 86,
+    beaconColor: 0xe6b85c,
   },
 ];
 

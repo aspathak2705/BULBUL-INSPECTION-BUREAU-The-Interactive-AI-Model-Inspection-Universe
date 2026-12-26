@@ -17,7 +17,7 @@ import {
 } from "@/lib/api";
 import type { CaseRecord } from "@/types/inspection";
 
-export function CentralAuthorityPanel() {
+export function CentralAuthorityPanel({ onClose }: { onClose?: () => void } = {}) {
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [caseId, setCaseId] = useState("");
   const [dossier, setDossier] = useState<CaseDossierSummary | null>(null);
@@ -174,8 +174,9 @@ export function CentralAuthorityPanel() {
 
   return (
     <section
-      className="panel"
-      style={{ marginTop: "1.5rem" }}
+      className={onClose ? "terminal-card" : "panel"}
+      style={onClose ? { maxHeight: "82vh", overflowY: "auto" } : { marginTop: "1.5rem" }}
+      role={onClose ? "dialog" : undefined}
       aria-labelledby="central-authority-heading"
     >
       <div className="panel-header">
@@ -215,6 +216,11 @@ export function CentralAuthorityPanel() {
           >
             {busy === "pdf" ? "Generating…" : "Generate PDF Dossier"}
           </button>
+          {onClose && (
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Close (Esc)
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CentralAuthorityPanel } from "@/components/inspection/CentralAuthorityPanel";
 import { ContentStudioPanel } from "@/components/inspection/ContentStudioPanel";
 import { DictateDivisionPanel } from "@/components/inspection/DictateDivisionPanel";
 import { DocumentIntelligencePanel } from "@/components/inspection/DocumentIntelligencePanel";
@@ -96,6 +97,10 @@ export function DepartmentTerminal({ point, onClose }: DepartmentTerminalProps) 
     return <ContentStudioPanel onClose={onClose} />;
   }
 
+  if (point.departmentId === DEPARTMENT_IDS.CENTRAL_AUTHORITY) {
+    return <CentralAuthorityPanel onClose={onClose} />;
+  }
+
   return (
     <DepartmentPanel
       key={point.departmentId}
@@ -115,6 +120,7 @@ function DepartmentPanel({
     | "dictate_division"
     | "token_factory_lab"
     | "content_studio"
+    | "central_authority"
   >;
   onClose: () => void;
 }) {

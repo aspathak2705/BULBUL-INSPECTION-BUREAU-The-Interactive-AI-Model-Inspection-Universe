@@ -11,6 +11,7 @@ export const DEPARTMENT_IDS = {
   DICTATE_DIVISION: "dictate_division",
   TOKEN_FACTORY_LAB: "token_factory_lab",
   CONTENT_STUDIO: "content_studio",
+  CENTRAL_AUTHORITY: "central_authority",
 } as const;
 
 export type DepartmentId = (typeof DEPARTMENT_IDS)[keyof typeof DEPARTMENT_IDS];
@@ -170,6 +171,19 @@ export const DEPARTMENTS: Record<DepartmentId, DepartmentSpec> = {
     locationHint: "Far South-East Wing · East of Dictate Division · Tatami Floor",
     presets: [],
   },
+  [DEPARTMENT_IDS.CENTRAL_AUTHORITY]: {
+    id: DEPARTMENT_IDS.CENTRAL_AUTHORITY,
+    title: "Central Operations",
+    shortLabel: "AUTHORITY",
+    leadName: "Director Takeshi Ono",
+    leadRole: "Chief of Central Inspection Authority",
+    portraitUrl: "/assets/portraits/director.png",
+    beaconColor: 0xe6b85c, // antique gold seal
+    purpose:
+      "Consolidate departmental evidence into a deterministic verdict, review Emotion Fade & multi-model chains, and export versioned PDF dossiers.",
+    locationHint: "South-East Operations Wing · East of Sakura Courtyard · Dark Walnut Floor",
+    presets: [],
+  },
 };
 
 export const RECEPTION_INFO = {
@@ -259,5 +273,13 @@ export const NPC_PLACEMENTS: NpcPlacement[] = [
     name: "Mayura Tanaka",
     x: 61.2 * 32,
     y: 20.7 * 32,
+  },
+  {
+    id: "npc_director",
+    textureKey: "npc_director_idle",
+    animKey: "npc-director-idle",
+    name: "Director Takeshi Ono",
+    x: 52.0 * 32,
+    y: 28.9 * 32,
   },
 ];
