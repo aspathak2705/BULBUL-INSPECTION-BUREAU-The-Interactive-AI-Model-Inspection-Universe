@@ -39,7 +39,9 @@ class Settings(BaseSettings):
 
     # Deployment / runtime mode
     environment: str = "development"  # "development" | "production"
+    deployment_mode: str = "local"  # "local" | "demo" | "production"
     sqlite_busy_timeout_ms: int = 5000
+    demo_backup_encryption_key: str = ""
 
     # Artifact storage backend ("local" | "supabase")
     artifact_storage_backend: str = "local"

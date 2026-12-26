@@ -3,21 +3,19 @@ services:
     name: sarvam-ai-inspection-bureau-api
     runtime: python
     rootDir: backend
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /health
-    disk:
-      name: bureau-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: ENVIRONMENT
         value: production
+      - key: DEPLOYMENT_MODE
+        value: demo
       - key: BUREAU_DATABASE_URL
-        value: sqlite:////data/bureau.db
+        value: sqlite:///./bureau.db
       - key: STORAGE_PATH
-        value: /data/storage
+        value: ./storage
       - key: SQLITE_BUSY_TIMEOUT_MS
         value: "5000"
       - key: ARTIFACT_STORAGE_BACKEND
@@ -35,6 +33,8 @@ services:
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DEMO_BACKUP_ENCRYPTION_KEY
         sync: false
       - key: BUREAU_VOICE_AGENT_TOOL_TOKEN
         sync: false

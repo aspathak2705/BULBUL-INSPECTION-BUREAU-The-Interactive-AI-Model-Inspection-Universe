@@ -53,10 +53,13 @@ def readiness(request: Request) -> dict:
     else:
         storage_ok = settings.storage_root.exists()
 
+    dep_mode = (settings.deployment_mode or "local").strip().lower()
     ready = db_ok and storage_ok
     return {
         "status": "ready" if ready else "degraded",
         "environment": settings.environment,
+        "deployment_mode": dep_mode,
+        "ephemeral_database": dep_mode == "demo",
         "database_ready": db_ok,
         "storage_backend": storage_mode,
         "storage_configured": storage_ok,

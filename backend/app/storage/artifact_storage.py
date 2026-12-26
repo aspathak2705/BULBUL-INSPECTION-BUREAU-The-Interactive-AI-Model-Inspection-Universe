@@ -13,7 +13,7 @@ import httpx
 
 from app.core.config import Settings
 
-ALLOWED_PREFIXES = ("audio", "documents", "dubbing", "evidence", "reports")
+ALLOWED_PREFIXES = ("audio", "documents", "dubbing", "evidence", "reports", "backups")
 _SAFE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$")
 
 
@@ -56,6 +56,10 @@ class ArtifactStorage(ABC):
     def get_signed_url(self, object_key: str, expires_in: int = 300) -> Optional[str]:
         """Return a short-lived signed download URL when supported, else None."""
 
+    @abstractmethod
+    def list_prefix(self, prefix: str) -> list[str]:
+        """List object keys stored under a validated prefix."""
+
 
 class LocalArtifactStorage(ArtifactStorage):
     provider_name = "local"
@@ -97,6 +101,14 @@ class LocalArtifactStorage(ArtifactStorage):
 
     def get_signed_url(self, object_key: str, expires_in: int = 300) -> Optional[str]:
         return None
+
+    def list_prefix(self, prefix: str) -> list[str]:
+        if prefix not in ALLOWED_PREFIXES:
+            raise ValueError(f"Unsupported prefix '{prefix}'.")
+        folder = (self._root / prefix).resolve()
+        if not folder.is_dir():
+            return []
+        return sorted(f"{prefix}/{p.name}" for p in folder.iterdir() if p.is_file() and p.name != ".gitkeep")
 
 
 class SupabaseArtifactStorage(ArtifactStorage):
@@ -217,6 +229,24 @@ class SupabaseArtifactStorage(ArtifactStorage):
             if signed_path.startswith("http"):
                 return signed_path
             return f"{self._base_url}/storage/v1{signed_path}"
+        finally:
+            if should_close:
+                client.close()
+
+    def list_prefix(self, prefix: str) -> list[str]:
+        if prefix not in ALLOWED_PREFIXES:
+            raise ValueError(f"Unsupported prefix '{prefix}'.")
+        url = f"{self._base_url}/storage/v1/object/list/{self._bucket}"
+        client, should_close = self._client()
+        try:
+            resp = client.post(
+                url,
+                json={"prefix": prefix, "limit": 200, "sortBy": {"column": "name", "order": "desc"}},
+                headers=self._headers(),
+            )
+            resp.raise_for_status()
+            rows = resp.json() if isinstance(resp.json(), list) else []
+            return [f"{prefix}/{r['name']}" for r in rows if isinstance(r, dict) and r.get("name")]
         finally:
             if should_close:
                 client.close()
