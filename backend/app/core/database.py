@@ -255,15 +255,18 @@ def _apply_additive_migrations(conn: sqlite3.Connection) -> None:
 
 def init_db(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(db_path, timeout=5.0) as conn:
         conn.execute("PRAGMA foreign_keys = ON;")
+        conn.execute("PRAGMA busy_timeout = 5000;")
+        conn.execute("PRAGMA journal_mode = WAL;")
         conn.executescript(SCHEMA_SQL)
         _apply_additive_migrations(conn)
         conn.commit()
 
 
-def connect_db(db_path: Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path)
+def connect_db(db_path: Path, busy_timeout_ms: int = 5000) -> sqlite3.Connection:
+    conn = sqlite3.connect(db_path, timeout=max(1.0, busy_timeout_ms / 1000.0))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute(f"PRAGMA busy_timeout = {int(busy_timeout_ms)};")
     return conn

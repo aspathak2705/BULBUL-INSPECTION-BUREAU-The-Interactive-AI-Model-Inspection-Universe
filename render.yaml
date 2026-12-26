@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: sarvam-ai-inspection-bureau-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    disk:
+      name: bureau-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: BUREAU_DATABASE_URL
+        value: sqlite:////data/bureau.db
+      - key: STORAGE_PATH
+        value: /data/storage
+      - key: SQLITE_BUSY_TIMEOUT_MS
+        value: "5000"
+      - key: ARTIFACT_STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: bureau-artifacts
+      - key: SARVAM_API_BASE_URL
+        value: https://api.sarvam.ai
+      - key: SARVAM_BULBUL_MODEL
+        value: bulbul:v4-pro
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: BUREAU_VOICE_AGENT_TOOL_TOKEN
+        sync: false

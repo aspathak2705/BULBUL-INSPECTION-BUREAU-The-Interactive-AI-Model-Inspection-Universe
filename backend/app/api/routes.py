@@ -30,6 +30,40 @@ def health(request: Request) -> HealthResponse:
     )
 
 
+@router.get("/ready", tags=["system"])
+def readiness(request: Request) -> dict:
+    """Production readiness probe (never exposes secrets, paths, or stack traces)."""
+    from app.core.database import connect_db
+
+    settings = request.app.state.settings
+    db_ok = False
+    try:
+        with connect_db(settings.sqlite_path, settings.sqlite_busy_timeout_ms) as conn:
+            conn.execute("SELECT 1").fetchone()
+        db_ok = True
+    except Exception:
+        db_ok = False
+
+    storage_mode = (settings.artifact_storage_backend or "local").strip().lower()
+    if storage_mode == "supabase":
+        storage_ok = bool(
+            settings.supabase_url.strip().startswith("https://")
+            and settings.supabase_service_role_key.strip()
+        )
+    else:
+        storage_ok = settings.storage_root.exists()
+
+    ready = db_ok and storage_ok
+    return {
+        "status": "ready" if ready else "degraded",
+        "environment": settings.environment,
+        "database_ready": db_ok,
+        "storage_backend": storage_mode,
+        "storage_configured": storage_ok,
+        "sarvam_key_configured": settings.has_sarvam_key,
+    }
+
+
 @router.get(
     "/api/v1/integrations/sarvam/bulbul/status",
     response_model=IntegrationStatusResponse,

@@ -37,6 +37,17 @@ class Settings(BaseSettings):
     sarvam_voice_agent_app_id: str = ""
     bureau_voice_agent_tool_token: str = ""
 
+    # Deployment / runtime mode
+    environment: str = "development"  # "development" | "production"
+    sqlite_busy_timeout_ms: int = 5000
+
+    # Artifact storage backend ("local" | "supabase")
+    artifact_storage_backend: str = "local"
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_storage_bucket: str = "bureau-artifacts"
+    supabase_signed_url_ttl_seconds: int = 300
+
     database_url: str = "sqlite:///./bureau.db"
     bureau_database_url: str = ""
     storage_path: str = "./storage"
