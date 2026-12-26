@@ -188,6 +188,26 @@ export class BureauScene extends Phaser.Scene {
       }
     }
 
+    // Outdoor Sakura Courtyard stone walkway (tx: 18..21, ty: 25..34)
+    for (let ty = 25; ty <= 34; ty++) {
+      for (let tx = 18; tx <= 21; tx++) {
+        this.add
+          .image(tx * TILE_SIZE, ty * TILE_SIZE, "courtyard_stone")
+          .setOrigin(0, 0)
+          .setDepth(-84);
+      }
+    }
+
+    // Tranquil twin koi ponds in the Sakura Courtyard
+    for (let ty = 28; ty <= 31; ty++) {
+      for (let tx = 2; tx <= 4; tx++) {
+        this.add.image(tx * TILE_SIZE, ty * TILE_SIZE, "courtyard_pond").setOrigin(0, 0).setDepth(-84);
+      }
+      for (let tx = 35; tx <= 37; tx++) {
+        this.add.image(tx * TILE_SIZE, ty * TILE_SIZE, "courtyard_pond").setOrigin(0, 0).setDepth(-84);
+      }
+    }
+
     // Framed tatami accent rug in front of Reception Desk
     for (let tx = 18; tx <= 21; tx++) {
       this.add

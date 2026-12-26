@@ -12,7 +12,7 @@
 
 export const TILE_SIZE = 32;
 export const MAP_COLS = 66;
-export const MAP_ROWS = 26;
+export const MAP_ROWS = 36;
 export const WORLD_WIDTH = MAP_COLS * TILE_SIZE;
 export const WORLD_HEIGHT = MAP_ROWS * TILE_SIZE;
 
@@ -176,6 +176,18 @@ export const ROOM_ZONES: RoomZone[] = [
     signX: 59.5 * TILE_SIZE,
     signY: 18.6 * TILE_SIZE,
   },
+  {
+    id: "sakura_courtyard",
+    label: "Sakura Courtyard",
+    subtitle: "Outer Shrine Garden & Grand Entrance",
+    tx: 1,
+    ty: 26,
+    tw: 38,
+    th: 9,
+    floorKey: "courtyard_grass",
+    signX: 19.5 * TILE_SIZE,
+    signY: 26.8 * TILE_SIZE,
+  },
 ];
 
 /** Check whether tile (tx, ty) is a solid wall tile. */
@@ -202,6 +214,18 @@ export function isWallTile(tx: number, ty: number): boolean {
 
   // Solid divider south of Document Intelligence & Token Factory Lab
   if (tx >= 40 && ty === 17) {
+    return true;
+  }
+
+  // Southern boundary between Reception (ty=24) and Sakura Courtyard (ty=26..34)
+  // Open 4-tile grand entrance doorway at tx=18..21
+  if (ty === 25) {
+    if (tx >= 18 && tx <= 21) return false;
+    return true;
+  }
+
+  // Seal lower-east region south of Dictate Division & Content Studio
+  if (tx >= 39 && ty >= 26) {
     return true;
   }
 
@@ -245,6 +269,7 @@ export function getWallTileKey(tx: number, ty: number): string {
     if (tx === 13 || tx === 26) return "wall_lantern_pillar";
     return "wall_wood_panel";
   }
+  if (ty === 25 && tx < 39) return "courtyard_roof_trim";
   if (ty === MAP_ROWS - 1) return "wall_stone_base";
   return "wall_dark_panel";
 }
@@ -509,6 +534,33 @@ export const PROP_PLACEMENTS: PropPlacement[] = [
     y: 17.0 * 32,
     collider: { width: 22, height: 14, offsetY: -4 },
   },
+  // Bureau cream cat mascot welcoming visitors beside Reception
+  {
+    key: "mascot_cat",
+    x: 16.0 * 32,
+    y: 19.6 * 32,
+  },
+  // Ambient non-blocking Bureau staff (populated wings)
+  {
+    key: "npc_security",
+    x: 14.2 * 32,
+    y: 23.2 * 32,
+  },
+  {
+    key: "npc_librarian",
+    x: 42.2 * 32,
+    y: 8.6 * 32,
+  },
+  {
+    key: "npc_it_staff",
+    x: 56.2 * 32,
+    y: 15.2 * 32,
+  },
+  {
+    key: "npc_intern",
+    x: 16.0 * 32,
+    y: 8.8 * 32,
+  },
 
   // East Records & Director Desk Corner
   {
@@ -719,6 +771,20 @@ export const PROP_PLACEMENTS: PropPlacement[] = [
     y: 23.2 * 32,
     collider: { width: 18, height: 12, offsetY: -4 },
   },
+
+  // ---- SAKURA COURTYARD ENTRANCE (tx: 1..38, ty: 26..34) ----
+  { key: "courtyard_sakura_tree", x: 13.5 * 32, y: 29.8 * 32, collider: { width: 32, height: 18, offsetY: -6 } },
+  { key: "courtyard_sakura_tree", x: 25.5 * 32, y: 29.8 * 32, collider: { width: 32, height: 18, offsetY: -6 } },
+  { key: "courtyard_sakura_tree", x: 5.5 * 32, y: 31.8 * 32, collider: { width: 32, height: 18, offsetY: -6 } },
+  { key: "courtyard_sakura_tree", x: 33.5 * 32, y: 31.8 * 32, collider: { width: 32, height: 18, offsetY: -6 } },
+  { key: "courtyard_bush", x: 15.6 * 32, y: 32.8 * 32, collider: { width: 28, height: 14, offsetY: -4 } },
+  { key: "courtyard_bush", x: 23.4 * 32, y: 32.8 * 32, collider: { width: 28, height: 14, offsetY: -4 } },
+  { key: "courtyard_bush", x: 10.5 * 32, y: 28.0 * 32, collider: { width: 28, height: 14, offsetY: -4 } },
+  { key: "courtyard_bush", x: 28.5 * 32, y: 28.0 * 32, collider: { width: 28, height: 14, offsetY: -4 } },
+  { key: "floor_lantern", x: 17.0 * 32, y: 27.6 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
+  { key: "floor_lantern", x: 22.0 * 32, y: 27.6 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
+  { key: "floor_lantern", x: 17.0 * 32, y: 31.8 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
+  { key: "floor_lantern", x: 22.0 * 32, y: 31.8 * 32, collider: { width: 18, height: 12, offsetY: -4 } },
 ];
 
 export const INTERACTABLE_POINTS: InteractablePoint[] = [

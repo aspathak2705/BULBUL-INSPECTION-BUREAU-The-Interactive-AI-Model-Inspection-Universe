@@ -179,11 +179,20 @@ export function CentralAuthorityPanel() {
       aria-labelledby="central-authority-heading"
     >
       <div className="panel-header">
-        <div>
-          <span className="pixel-label">DAY 3–5 · CENTRAL INSPECTION AUTHORITY</span>
-          <h2 id="central-authority-heading" className="panel-title">
-            Case Dossier, Emotion Fade & Multi-Model Chain
-          </h2>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/ui/icon_folder.png"
+            alt=""
+            className="pixel-art"
+            style={{ width: 42, height: 42, objectFit: "contain" }}
+          />
+          <div>
+            <span className="pixel-label">DAY 3–5 · CENTRAL INSPECTION AUTHORITY</span>
+            <h2 id="central-authority-heading" className="panel-title">
+              Case Dossier, Emotion Fade & Multi-Model Chain
+            </h2>
+          </div>
         </div>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
           <select
@@ -210,11 +219,46 @@ export function CentralAuthorityPanel() {
       </div>
 
       {errorMsg && <div className="status-banner status-failed">{errorMsg}</div>}
-      {statusMsg && <div className="status-banner">{statusMsg}</div>}
+      {statusMsg && (
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "0.45rem 1.25rem",
+            marginTop: "0.4rem",
+            backgroundImage: "url(/assets/ui/banner_sakura.png)",
+            backgroundSize: "100% 100%",
+            backgroundRepeat: "no-repeat",
+            color: "#2c140e",
+            fontWeight: 700,
+            fontSize: "0.82rem",
+            minHeight: "42px",
+            textAlign: "center",
+          }}
+          role="status"
+        >
+          {statusMsg}
+        </div>
+      )}
 
       {dossier && (
         <div style={{ display: "grid", gap: "1rem", marginTop: "0.75rem" }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={
+                dossier.verdict === "FAILURE"
+                  ? "/assets/ui/badge_fail.png"
+                  : dossier.verdict === "PASS"
+                    ? "/assets/ui/badge_pass.png"
+                    : "/assets/ui/badge_info.png"
+              }
+              alt=""
+              className="pixel-art"
+              style={{ width: 26, height: 26, objectFit: "contain" }}
+            />
             <span className="pixel-label">VERDICT: {dossier.verdict}</span>
             <span className="meta-sub">Rule: {dossier.rule_version}</span>
             <span className="meta-sub">{dossier.rationale}</span>
@@ -259,7 +303,11 @@ export function CentralAuthorityPanel() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
             {/* Emotion Fade Runner */}
             <div style={{ border: "1px solid rgba(180,150,100,0.3)", padding: "0.75rem", borderRadius: "4px" }}>
-              <span className="pixel-label">EMOTION FADE INVESTIGATION (METHOD A VS B)</span>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/assets/ui/icon_equalizer.png" alt="" className="pixel-art" style={{ width: 32, height: 16, objectFit: "contain" }} />
+                <span className="pixel-label">EMOTION FADE INVESTIGATION (METHOD A VS B)</span>
+              </div>
               <textarea
                 className="field-input"
                 rows={2}
@@ -338,7 +386,11 @@ export function CentralAuthorityPanel() {
 
             {/* Cross-Model Chain Runner */}
             <div style={{ border: "1px solid rgba(180,150,100,0.3)", padding: "0.75rem", borderRadius: "4px" }}>
-              <span className="pixel-label">CROSS-MODEL CHAIN (TRANSLATE → BULBUL → SAARAS)</span>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/assets/ui/icon_flask.png" alt="" className="pixel-art" style={{ width: 22, height: 22, objectFit: "contain" }} />
+                <span className="pixel-label">CROSS-MODEL CHAIN (TRANSLATE → BULBUL → SAARAS)</span>
+              </div>
               <input
                 className="field-input"
                 value={chainText}
@@ -377,11 +429,15 @@ export function CentralAuthorityPanel() {
             </div>
           </div>
 
-          <div className="meta-sub">
-            Missing evidence notes: {dossier.evidence_layers.missing_evidence_and_limitations.length} ·
-            Warnings: {dossier.evidence_layers.heuristics_and_warnings.length} ·
-            Human reviews: {dossier.evidence_layers.human_assessments.length} ·
-            Model assessments: {dossier.evidence_layers.model_generated_assessments.length}
+          <div className="meta-sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/ui/icon_alert.png" alt="" className="pixel-art" style={{ width: 16, height: 16, objectFit: "contain" }} />
+            <span>Warnings: {dossier.evidence_layers.heuristics_and_warnings.length}</span>
+            <span>· Missing notes: {dossier.evidence_layers.missing_evidence_and_limitations.length}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/ui/icon_speech.png" alt="" className="pixel-art" style={{ width: 16, height: 16, objectFit: "contain" }} />
+            <span>Human reviews: {dossier.evidence_layers.human_assessments.length}</span>
+            <span>· Model assessments: {dossier.evidence_layers.model_generated_assessments.length}</span>
           </div>
         </div>
       )}

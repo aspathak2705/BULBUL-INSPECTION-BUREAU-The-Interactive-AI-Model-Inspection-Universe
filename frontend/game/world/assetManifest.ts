@@ -118,6 +118,10 @@ export const TILE_IMAGES: ImageAsset[] = [
   { key: "wall_emblem", url: "/assets/tiles/wall_emblem.png" },
   { key: "wall_stone_base", url: "/assets/tiles/wall_stone_base.png" },
   { key: "wall_lantern_pillar", url: "/assets/tiles/wall_lantern_pillar.png" },
+  { key: "courtyard_grass", url: "/assets/tiles/courtyard_grass.png" },
+  { key: "courtyard_stone", url: "/assets/tiles/courtyard_stone.png" },
+  { key: "courtyard_pond", url: "/assets/tiles/courtyard_pond.png" },
+  { key: "courtyard_roof_trim", url: "/assets/tiles/courtyard_roof_trim.png" },
 ];
 
 export const PROP_IMAGES: ImageAsset[] = [
@@ -158,6 +162,13 @@ export const PROP_IMAGES: ImageAsset[] = [
   { key: "noticeboard", url: "/assets/props/noticeboard.png" },
   { key: "whiteboard", url: "/assets/props/whiteboard.png" },
   { key: "scroll_sakura", url: "/assets/props/scroll_sakura.png" },
+  { key: "mascot_cat", url: "/assets/props/mascot_cat.png" },
+  { key: "npc_security", url: "/assets/props/npc_security.png" },
+  { key: "npc_librarian", url: "/assets/props/npc_librarian.png" },
+  { key: "npc_it_staff", url: "/assets/props/npc_it_staff.png" },
+  { key: "npc_intern", url: "/assets/props/npc_intern.png" },
+  { key: "courtyard_bush", url: "/assets/props/courtyard_bush.png" },
+  { key: "courtyard_sakura_tree", url: "/assets/props/courtyard_sakura_tree.png" },
   { key: "clock_wall", url: "/assets/props/clock_wall.png" },
   { key: "bureau_crest", url: "/assets/props/bureau_crest.png" },
 ];
