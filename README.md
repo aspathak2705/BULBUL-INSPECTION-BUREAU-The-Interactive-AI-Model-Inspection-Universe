@@ -22,7 +22,7 @@
 
 **Live Frontend (Vercel):** [bulbul-inspection-bureau-the-intera.vercel.app](https://bulbul-inspection-bureau-the-intera.vercel.app/)  
 **Live Backend (Render Free · Demo Mode):** [bulbul-inspection-bureau-the-interactive.onrender.com/health](https://bulbul-inspection-bureau-the-interactive.onrender.com/health)  
-**Demo Tour Video:** [sarvam_bureau_complete_tour.mp4](sarvam_bureau_complete_tour.mp4) *(1280×720 · 30 fps · H.264 · silent · 2m 36s · 30.37 MB)*
+**Demo Tour Video:** [Watch on YouTube](https://youtu.be/jumMTky_cqk) *(1280×720 · 30 fps · H.264 · silent · 2m 36s)*
 
 </div>
 
@@ -193,9 +193,8 @@ flowchart LR
 
 ## Demo Video
 
-- **[sarvam_bureau_complete_tour.mp4](sarvam_bureau_complete_tour.mp4)** — Silent Playwright walkthrough (`1280×720`, `30 fps`, H.264, `2m 36.8s`, `30.37 MB`) recorded against the live local FastAPI + Next.js production build.
+- **[Watch the Complete Tour on YouTube](https://youtu.be/jumMTky_cqk)** — Silent Playwright walkthrough (`1280×720`, `30 fps`, H.264, `2m 36.8s`) recorded against the live local FastAPI + Next.js production build.
 - Shows Title Screen (`/`), `WASD` movement, **Reception & Atrium**, **Main Corridor**, **Document Intelligence**, **Dictate Division** (**Haruto Fujimoto** dialogue + `[E] Dictate Console` prompt), right-rail **Flagship Division** (`OK · DB Ready`, `Verified (Pro Active)`), all 5 **Multi-Product Inspection Engine** tabs, **Central Inspection Authority**, and **Bureau Voice Inspector** (`VoiceAgentPanel` expanded with 8 read-only tools).
-- *Note:* When submitting to GitHub, files under 100 MB commit directly; for inline streaming on a hackathon form, upload the MP4 as an unlisted YouTube/Loom link.
 
 ---
 
@@ -289,7 +288,7 @@ npm --prefix frontend run build
 
 - **Frontend (Vercel):** [https://bulbul-inspection-bureau-the-intera.vercel.app/](https://bulbul-inspection-bureau-the-intera.vercel.app/)
 - **Backend API (Render):** [https://bulbul-inspection-bureau-the-interactive.onrender.com/health](https://bulbul-inspection-bureau-the-interactive.onrender.com/health)
-- **Demo Tour Video:** [sarvam_bureau_complete_tour.mp4](sarvam_bureau_complete_tour.mp4)
+- **Demo Tour Video:** [https://youtu.be/jumMTky_cqk](https://youtu.be/jumMTky_cqk)
 
 ---
 
