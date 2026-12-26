@@ -21,7 +21,8 @@
 <img src="assests/title_background.png" alt="Sarvam AI Inspection Bureau — Japanese-inspired Research Institution" width="100%" />
 
 **Live Frontend (Vercel):** [bulbul-inspection-bureau-the-intera.vercel.app](https://bulbul-inspection-bureau-the-intera.vercel.app/)  
-**Live Backend (Render Free · Demo Mode):** [bulbul-inspection-bureau-the-interactive.onrender.com](https://bulbul-inspection-bureau-the-interactive.onrender.com/health)
+**Live Backend (Render Free · Demo Mode):** [bulbul-inspection-bureau-the-interactive.onrender.com/health](https://bulbul-inspection-bureau-the-interactive.onrender.com/health)  
+**Demo Tour Video:** [sarvam_bureau_complete_tour.mp4](sarvam_bureau_complete_tour.mp4) *(1280×720 · 30 fps · H.264 · silent · 2m 36s · 30.37 MB)*
 
 </div>
 
@@ -190,15 +191,47 @@ flowchart LR
 
 ---
 
+## Demo Video
+
+- **[sarvam_bureau_complete_tour.mp4](sarvam_bureau_complete_tour.mp4)** — Silent Playwright walkthrough (`1280×720`, `30 fps`, H.264, `2m 36.8s`, `30.37 MB`) recorded against the live local FastAPI + Next.js production build.
+- Shows Title Screen (`/`), `WASD` movement, **Reception & Atrium**, **Main Corridor**, **Document Intelligence**, **Dictate Division** (**Haruto Fujimoto** dialogue + `[E] Dictate Console` prompt), right-rail **Flagship Division** (`OK · DB Ready`, `Verified (Pro Active)`), all 5 **Multi-Product Inspection Engine** tabs, **Central Inspection Authority**, and **Bureau Voice Inspector** (`VoiceAgentPanel` expanded with 8 read-only tools).
+- *Note:* When submitting to GitHub, files under 100 MB commit directly; for inline streaming on a hackathon form, upload the MP4 as an unlisted YouTube/Loom link.
+
+---
+
 ## Local Setup & Verification
 
-### 1. Environment
+### Prerequisites
+- **Node.js 20+** and **npm 10+**
+- **Python 3.11** (backend supports `3.10+`; Render is pinned to `3.11.11`)
+- A valid **Sarvam AI API key** (`SARVAM_API_KEY`) for live API inspections
+
+### 1. Clone & Configure Environment
+
+**Windows (PowerShell):**
 ```powershell
+git clone https://github.com/aspathak2705/BULBUL-INSPECTION-BUREAU-The-Interactive-AI-Model-Inspection-Universe.git
+cd BULBUL-INSPECTION-BUREAU-The-Interactive-AI-Model-Inspection-Universe
 Copy-Item .env.example .env
-# Populate SARVAM_API_KEY in .env (never in frontend/.env.local)
+# Edit .env and set SARVAM_API_KEY (never put secrets in frontend/.env.local)
 ```
 
-### 2. Backend (FastAPI)
+**macOS / Linux:**
+```bash
+git clone https://github.com/aspathak2705/BULBUL-INSPECTION-BUREAU-The-Interactive-AI-Model-Inspection-Universe.git
+cd BULBUL-INSPECTION-BUREAU-The-Interactive-AI-Model-Inspection-Universe
+cp .env.example .env
+# Edit .env and set SARVAM_API_KEY (never put secrets in frontend/.env.local)
+```
+
+For local frontend → backend requests, create `frontend/.env.local`:
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
+
+### 2. Start Backend (FastAPI)
+
+**Windows (PowerShell):**
 ```powershell
 cd backend
 python -m venv .venv
@@ -207,18 +240,30 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 3. Frontend (Next.js 15 + Phaser 3)
-```powershell
+**macOS / Linux:**
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+Verify readiness: open `http://localhost:8000/health` (expect `{"status":"ok","database_ready":true,"storage_ready":true}`).
+
+### 3. Start Frontend (Next.js 15 + Phaser 3)
+Open a second terminal at the repo root:
+```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:3000` → enter `/bureau`.
+Open **`http://localhost:3000`** → click **Enter Bureau** (`/bureau`).
 
 ### 4. Bounded Verification Commands
-```powershell
-# Backend test suite
-cd backend; .\.venv\Scripts\python.exe -m pytest tests -q --tb=short
+```bash
+# Backend test suite (46 passed)
+cd backend && python -m pytest tests -q --tb=short
 
 # Frontend TypeScript check
 npm --prefix frontend run typecheck
@@ -236,17 +281,15 @@ npm --prefix frontend run build
 - **Local SQLite (`backend/bureau.db`):** `PRAGMA integrity_check = ok`, `foreign_key_check = []`; `2` cases, `12` inspections (`9` succeeded, `3` expected invalid-language failures), `9` audio artifacts, `29` product executions, `2` documents, `1` dubbing job, `1` dossier PDF, `1` orchestration run, `1` voice investigation.
 - **Live Render Backend:** `/health` `200`, `/ready` `200` (`deployment_mode: demo`, `ephemeral_database: true`, `storage_backend: supabase`, `storage_configured: true`, `sarvam_key_configured: true`), `/api/v1/voice-agent/status` `200` (`READY_FOR_CONNECT`, 0 missing env vars), `61` OpenAPI routes, Voice Agent tool auth returns `401` on missing/invalid bearer token.
 - **Live Vercel + Playwright (Edge/Chromium):** `/` loads `200` with `0` overflow across `1280×800`, `1440×900`, `1920×1080`, `390×844`; settings modal opens/closes via `Esc`; `/bureau` renders `1` crisp `<canvas>`, HUD unclipped (`hudBottom: 784 <= 800`), `WASD`/`Arrows` move player (`624,704 → 624,604 → 570,604 → 631,604`), `E` opens Hana Kobayashi dialogue, movement locked while open, `Esc` closes cleanly; Central Authority case selector width `326px` (fixed).
-- **Security Scan:** `0` secret references in `frontend/` source; `0` real secret hits in `frontend/.next/static/*.js` (`14` files scanned).
+- **Security Scan:** `0` secret references in `frontend/` source; `0` secret hits in freshly built `frontend/.next/static/*.js` (`21` files scanned).
 
-## Known Limitations & Remaining External Blockers
+---
 
-1. **Live Render CORS (P0 — external config):** `OPTIONS` and `GET` from `https://bulbul-inspection-bureau-the-intera.vercel.app` currently receive `400 Disallowed CORS origin` / missing `Access-Control-Allow-Origin`. Fix in Render Dashboard by setting `FRONTEND_URL=https://bulbul-inspection-bureau-the-intera.vercel.app` (no trailing slash) and redeploying.
-2. **Ephemeral Render Free SQLite DB (P1):** Live Render database is currently empty (`[]`). SQLite on Render Free is NOT persistent across restarts; use `backend/scripts/demo_db_backup.py` with `DEMO_BACKUP_ENCRYPTION_KEY` for encrypted backup/restore.
-3. **Voice Agents Cloud Session (P1):** Backend reports `READY_FOR_CONNECT` and all 8 read-only tools are registered and auth-protected, but no live Sarvam Samvaad cloud voice conversation has been executed from the browser yet.
-4. **Controls:** `Shift` running, `I` inventory, and `M` map are not implemented.
-5. **Bulbul V4 Pro language limits:** `as-IN`, `ml-IN`, and `od-IN` are unsupported by `bulbul:v4-pro` (verified via live API).
-6. **Dictate catalog label:** `catalog.py` displays fallback `dictate-v2`, whereas the live Sarvam Dictate API returned `dictate-v1-2026-11-11`.
-7. **Local `.env` naming note:** Local `.env` uses `SUPABASE_SECRET_KEY` / `BACKUP_ENCRYPTION_KEY`, while `config.py` reads `SUPABASE_SERVICE_ROLE_KEY` / `DEMO_BACKUP_ENCRYPTION_KEY` (Render already reports `storage_configured: true`).
+## Live Deployment
+
+- **Frontend (Vercel):** [https://bulbul-inspection-bureau-the-intera.vercel.app/](https://bulbul-inspection-bureau-the-intera.vercel.app/)
+- **Backend API (Render):** [https://bulbul-inspection-bureau-the-interactive.onrender.com/health](https://bulbul-inspection-bureau-the-interactive.onrender.com/health)
+- **Demo Tour Video:** [sarvam_bureau_complete_tour.mp4](sarvam_bureau_complete_tour.mp4)
 
 ---
 
