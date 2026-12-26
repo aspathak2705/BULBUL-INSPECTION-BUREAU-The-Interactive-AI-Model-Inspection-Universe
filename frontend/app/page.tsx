@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { TitleSettingsButton } from "@/components/ui/TitleSettingsButton";
+import { TitleMenu } from "@/components/ui/TitleMenu";
 
 export default function LandingPage() {
   return (
@@ -33,53 +32,7 @@ export default function LandingPage() {
           <img src="/assets/ui/icon_sparkle.png" alt="" className="inline-pixel-icon pixel-art" />
         </p>
 
-        <nav className="title-menu" aria-label="Main Menu">
-          <Link href="/bureau" className="rpg-img-btn" aria-label="Enter the Bureau">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/ui/menu_indicator.png" alt="" className="rpg-menu-pointer pixel-art" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/ui/button_new_game.png"
-              alt=""
-              className="rpg-img-btn-art pixel-art"
-            />
-            <span className="rpg-img-btn-label">ENTER BUREAU</span>
-          </Link>
-
-          <Link
-            href="/bureau#central-authority-heading"
-            className="rpg-img-btn"
-            aria-label="Open Central Inspection Authority"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/ui/menu_indicator.png" alt="" className="rpg-menu-pointer pixel-art" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/ui/button_continue.png"
-              alt=""
-              className="rpg-img-btn-art pixel-art"
-            />
-            <span className="rpg-img-btn-label">CASE DOSSIERS</span>
-          </Link>
-
-          <Link
-            href="/bureau#bulbul-inspector-heading"
-            className="rpg-img-btn"
-            aria-label="Open Division Registry"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/ui/menu_indicator.png" alt="" className="rpg-menu-pointer pixel-art" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/ui/button_credits.png"
-              alt=""
-              className="rpg-img-btn-art pixel-art"
-            />
-            <span className="rpg-img-btn-label">DIVISIONS</span>
-          </Link>
-
-          <TitleSettingsButton />
-        </nav>
+        <TitleMenu />
 
         <div className="title-footer-badges">
           <div className="title-badge-chip">

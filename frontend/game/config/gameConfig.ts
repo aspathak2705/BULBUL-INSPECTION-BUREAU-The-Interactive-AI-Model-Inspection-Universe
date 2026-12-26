@@ -7,8 +7,8 @@ export function createBureauGameConfig(
   return {
     type: Phaser.AUTO,
     parent,
-    width: 640,
-    height: 360,
+    width: 1280,
+    height: 720,
     backgroundColor: "#1e1610",
     pixelArt: true,
     antialias: false,

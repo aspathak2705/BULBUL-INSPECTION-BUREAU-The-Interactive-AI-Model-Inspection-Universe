@@ -1048,23 +1048,108 @@ code {
 
 .bureau-split {
   display: grid;
-  grid-template-columns: minmax(410px, 490px) minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: minmax(0, 4fr) minmax(290px, 1fr);
+  gap: 0.9rem;
   align-items: start;
 }
 
 .bureau-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  max-height: calc(100vh - 108px);
+  gap: 0.85rem;
+  max-height: calc(100vh - 104px);
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding-right: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(206, 162, 86, 0.55) rgba(24, 16, 11, 0.6);
+}
+
+.bureau-sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.bureau-sidebar::-webkit-scrollbar-track {
+  background: rgba(24, 16, 11, 0.7);
+}
+
+.bureau-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(206, 162, 86, 0.55);
+  border-radius: 4px;
+}
+
+.bureau-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 184, 92, 0.8);
 }
 
 .bureau-stage {
   position: sticky;
   top: 0.9rem;
+}
+
+.rpg-btn-reset {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.title-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  background: rgba(14, 9, 6, 0.88);
+  backdrop-filter: blur(4px);
+}
+
+.title-loading-emblem {
+  width: 112px;
+  height: auto;
+  animation: bureau-pulse 1.1s ease-in-out infinite;
+}
+
+.title-loading-text {
+  margin: 0;
+  color: #f9e6b3;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+}
+
+.title-loading-bar {
+  width: 240px;
+  height: 10px;
+  background: #231710;
+  border: 1px solid #c99a4b;
+  overflow: hidden;
+}
+
+.title-loading-bar-fill {
+  height: 100%;
+  width: 45%;
+  background: linear-gradient(90deg, #a66a22, #f5c76b);
+  animation: bureau-load-slide 1s ease-in-out infinite alternate;
+}
+
+@keyframes bureau-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes bureau-load-slide {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(130%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-loading-emblem,
+  .title-loading-bar-fill {
+    animation: none;
+  }
 }
 
 @media (max-width: 1080px) {

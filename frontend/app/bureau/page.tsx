@@ -45,12 +45,12 @@ export default function BureauPage() {
         </header>
 
         <div className="bureau-split">
-          <aside className="bureau-sidebar" aria-label="Inspection Console">
-            <BureauWorkspace />
-          </aside>
           <section className="bureau-stage" aria-label="Live Bureau World">
             <PhaserGame />
           </section>
+          <aside className="bureau-sidebar" aria-label="Inspection Console">
+            <BureauWorkspace />
+          </aside>
         </div>
       </div>
     </main>

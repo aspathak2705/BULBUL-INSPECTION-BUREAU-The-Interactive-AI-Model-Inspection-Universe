@@ -119,7 +119,7 @@ export class BureauScene extends Phaser.Scene {
     // Stable rounded camera follow within world bounds
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-    cam.setZoom(1.25);
+    cam.setZoom(1.8);
     cam.startFollow(this.player.sprite, true, 0.14, 0.14);
     cam.roundPixels = true;
 
@@ -264,21 +264,23 @@ export class BureauScene extends Phaser.Scene {
   }
 
   private buildRoomLabelsAndLighting(): void {
-    // Subtle wooden room plaques above doorways
+    // Wooden room plaques above doorways — always render above wall & prop layers
     for (const room of ROOM_ZONES) {
       if (room.signX === undefined || room.signY === undefined) continue;
+      const plaqueWidth = Math.max(122, room.label.length * 7 + 20);
       const plaque = this.add
-        .rectangle(room.signX, room.signY - 12, 118, 16, 0x1e1610, 0.9)
+        .rectangle(room.signX, room.signY - 12, plaqueWidth, 18, 0x1a120d, 0.94)
         .setStrokeStyle(1, 0xc99a4b, 1)
-        .setDepth(50);
+        .setDepth(1500);
+      void plaque;
       this.add
         .text(room.signX, room.signY - 12, room.label.toUpperCase(), {
           fontFamily: "monospace",
           fontSize: "9px",
-          color: "#f3ead8",
+          color: "#f9e6b3",
         })
         .setOrigin(0.5, 0.5)
-        .setDepth(51);
+        .setDepth(1501);
     }
 
     // Soft warm lantern glows near key doorways
