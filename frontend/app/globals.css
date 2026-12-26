@@ -959,3 +959,125 @@ code {
 .field-input::placeholder {
   color: rgba(246, 231, 200, 0.45);
 }
+
+/* ---- Split-Screen RPG Bureau Workspace ---- */
+.bureau-shell-rpg {
+  position: relative;
+  max-width: 100% !important;
+  min-height: 100vh;
+  padding: 0.9rem 1.15rem 1.5rem !important;
+  background-image: url("/assets/ui/title_background.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.bureau-bg-veil {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 14, 10, 0.9) 0%,
+    rgba(26, 17, 12, 0.88) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bureau-content-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+.bureau-topbar-rpg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.95rem;
+  margin-bottom: 0.9rem;
+  background: rgba(28, 19, 13, 0.92);
+  border: 1px solid rgba(206, 162, 86, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.bureau-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.bureau-brand-emblem {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.bureau-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.bureau-inspector-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  background: rgba(45, 31, 21, 0.9);
+  border: 1px solid rgba(206, 162, 86, 0.4);
+  font-size: 0.76rem;
+  color: #f6e7c8;
+  font-weight: 600;
+}
+
+.bureau-chip-avatar {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.bureau-topbar-cat {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.bureau-split {
+  display: grid;
+  grid-template-columns: minmax(410px, 490px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.bureau-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.bureau-stage {
+  position: sticky;
+  top: 0.9rem;
+}
+
+@media (max-width: 1080px) {
+  .bureau-split {
+    grid-template-columns: 1fr;
+  }
+  .bureau-stage {
+    order: -1;
+    position: static;
+  }
+  .bureau-sidebar {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+}

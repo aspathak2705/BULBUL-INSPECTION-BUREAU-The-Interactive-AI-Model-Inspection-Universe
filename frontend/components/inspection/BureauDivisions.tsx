@@ -226,11 +226,20 @@ export function BureauDivisions({ onSendToBulbul }: BureauDivisionsProps) {
   return (
     <section className="panel" aria-labelledby="bureau-divisions-heading">
       <div className="panel-header">
-        <div>
-          <p className="pixel-label">DAY 2 · MULTI-PRODUCT INSPECTION ENGINE</p>
-          <h2 id="bureau-divisions-heading" className="panel-title">
-            Sarvam Bureau Divisions
-          </h2>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/ui/icon_flask.png"
+            alt=""
+            className="pixel-art"
+            style={{ width: 32, height: 32, objectFit: "contain" }}
+          />
+          <div>
+            <p className="pixel-label">MULTI-PRODUCT INSPECTION ENGINE</p>
+            <h2 id="bureau-divisions-heading" className="panel-title">
+              Sarvam Bureau Divisions
+            </h2>
+          </div>
         </div>
         <button type="button" className="btn-secondary" onClick={refreshData}>
           Refresh Registry

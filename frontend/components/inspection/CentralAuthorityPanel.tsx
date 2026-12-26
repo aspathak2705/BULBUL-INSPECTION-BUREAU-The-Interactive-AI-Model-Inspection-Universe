@@ -189,7 +189,7 @@ export function CentralAuthorityPanel({ onClose }: { onClose?: () => void } = {}
             style={{ width: 42, height: 42, objectFit: "contain" }}
           />
           <div>
-            <span className="pixel-label">DAY 3–5 · CENTRAL INSPECTION AUTHORITY</span>
+            <span className="pixel-label">CENTRAL INSPECTION AUTHORITY</span>
             <h2 id="central-authority-heading" className="panel-title">
               Case Dossier, Emotion Fade & Multi-Model Chain
             </h2>

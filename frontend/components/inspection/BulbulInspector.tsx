@@ -133,11 +133,20 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
   return (
     <section className="panel" aria-labelledby="bulbul-inspector-heading">
       <div className="panel-header">
-        <div>
-          <p className="pixel-label">FLAGSHIP DIVISION · DAY 1 VERIFICATION</p>
-          <h2 id="bulbul-inspector-heading" className="panel-title">
-            Bulbul V4 Pro Inspection Terminal
-          </h2>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/ui/icon_mic.png"
+            alt=""
+            className="pixel-art"
+            style={{ width: 34, height: 34, objectFit: "contain" }}
+          />
+          <div>
+            <p className="pixel-label">FLAGSHIP DIVISION · BULBUL V4 PRO</p>
+            <h2 id="bulbul-inspector-heading" className="panel-title">
+              Bulbul V4 Pro Inspection Terminal
+            </h2>
+          </div>
         </div>
         <button
           type="button"
@@ -229,7 +238,7 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
               disabled={submitting || noCompatibleSpeaker}
             >
               {noCompatibleSpeaker ? (
-                <option value="">No verified Day 1 speaker for {languageCode}</option>
+                <option value="">No compatible speaker for {languageCode}</option>
               ) : (
                 compatibleSpeakers.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -244,7 +253,7 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
         {noCompatibleSpeaker && (
           <p className="inline-warn">
             No starter persona speaker is verified for <code>{languageCode}</code> in
-            this Day 1 catalog. Choose <code>en-IN</code> or <code>hi-IN</code>, or add
+            this voice catalog. Choose <code>en-IN</code> or <code>hi-IN</code>, or add
             verified speakers from the official Bulbul V4 catalog.
           </p>
         )}

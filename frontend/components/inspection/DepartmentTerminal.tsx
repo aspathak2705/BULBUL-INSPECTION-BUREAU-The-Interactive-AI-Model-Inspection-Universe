@@ -130,7 +130,7 @@ function DepartmentPanel({
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [activeCaseId, setActiveCaseId] = useState<string>("");
   const [showCaseForm, setShowCaseForm] = useState(false);
-  const [caseTitle, setCaseTitle] = useState("Bulbul V4 Pro Day 2 Case");
+  const [caseTitle, setCaseTitle] = useState("Bulbul V4 Pro Inspection Case");
   const [caseDesc, setCaseDesc] = useState("");
   const [caseModel, setCaseModel] = useState("bulbul:v4-pro");
   const [caseError, setCaseError] = useState<string | null>(null);
