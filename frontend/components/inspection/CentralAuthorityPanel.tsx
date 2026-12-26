@@ -195,12 +195,13 @@ export function CentralAuthorityPanel({ onClose }: { onClose?: () => void } = {}
             </h2>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center", width: "100%" }}>
           <select
             className="field-input"
             value={caseId}
             onChange={(e) => setCaseId(e.target.value)}
             aria-label="Select inspection case"
+            style={{ flex: "1 1 180px", minWidth: "150px", maxWidth: "100%" }}
           >
             {cases.map((c) => (
               <option key={c.id} value={c.id}>

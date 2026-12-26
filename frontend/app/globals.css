@@ -1006,8 +1006,8 @@ code {
 }
 
 .bureau-stage .phaser-container {
-  height: calc(100vh - 180px);
-  min-height: 460px;
+  height: calc(100vh - 204px);
+  min-height: 440px;
   aspect-ratio: auto;
 }
 
