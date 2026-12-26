@@ -34,9 +34,13 @@ frontend/.env.local
 backend/storage/audio/*
 backend/storage/evidence/*
 backend/storage/documents/*
+backend/storage/dubbing/*
+backend/storage/reports/*
 !backend/storage/audio/.gitkeep
 !backend/storage/evidence/.gitkeep
 !backend/storage/documents/.gitkeep
+!backend/storage/dubbing/.gitkeep
+!backend/storage/reports/.gitkeep
 
 # OS / Editor
 .DS_Store
