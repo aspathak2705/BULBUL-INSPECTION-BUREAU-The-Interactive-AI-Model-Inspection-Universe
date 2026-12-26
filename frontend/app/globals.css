@@ -1077,7 +1077,7 @@ code {
 
 .bureau-split {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(290px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(336px, 370px);
   gap: 0.9rem;
   align-items: start;
 }
@@ -1188,6 +1188,13 @@ code {
   .bureau-stage {
     order: -1;
     position: static;
+  }
+  .bureau-stage .phaser-container {
+    height: 340px;
+    min-height: 280px;
+  }
+  .touch-controls {
+    display: flex !important;
   }
   .bureau-sidebar {
     max-height: none;
@@ -1424,4 +1431,42 @@ code {
 
 .registry-req {
   overflow-wrap: anywhere;
+}
+
+/* ---- Mobile Touch Controls (hidden on desktop) ---- */
+.touch-controls {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.25rem;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 42px);
+  grid-template-rows: repeat(2, 38px);
+  gap: 4px;
+}
+
+.touch-btn {
+  background: rgba(30, 22, 16, 0.94);
+  color: var(--parchment);
+  border: 1px solid var(--brass);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+}
+
+.touch-btn:active {
+  background: var(--brass);
+  color: var(--ink-bg);
+}
+
+.touch-action-btn {
+  padding: 0 1.2rem;
+  height: 48px;
 }

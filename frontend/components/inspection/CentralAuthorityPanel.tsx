@@ -227,6 +227,13 @@ export function CentralAuthorityPanel({ onClose }: { onClose?: () => void } = {}
       </div>
 
       {errorMsg && <div className="status-banner status-failed">{errorMsg}</div>}
+      {!errorMsg && cases.length === 0 && (
+        <div className="callout callout-blocked" style={{ marginTop: "0.5rem" }}>
+          <strong>No cases registered yet.</strong> Open any department terminal in the
+          Bureau (or generate a sample in Flagship Division) to create your first case
+          and unlock dossiers, verdicts, and PDF exports.
+        </div>
+      )}
       {statusMsg && (
         <div
           style={{

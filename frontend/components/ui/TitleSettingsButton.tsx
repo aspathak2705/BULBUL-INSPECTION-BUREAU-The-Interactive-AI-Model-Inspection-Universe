@@ -92,7 +92,7 @@ export function TitleSettingsButton() {
                   cursor: "pointer",
                 }}
               >
-                <span>Mute playback preference</span>
+                <span>Mute generated audio playback</span>
                 <input type="checkbox" checked={muted} onChange={toggleMute} />
               </label>
 
@@ -106,7 +106,7 @@ export function TitleSettingsButton() {
                 }}
               >
                 <span className="pixel-label">CONTROLS</span>
-                <span><strong>WASD / Arrow Keys</strong> — Walk the Bureau</span>
+                <span><strong>WASD / Arrow Keys</strong> — Walk (hold <strong>Shift</strong> to run)</span>
                 <span><strong>E / Enter</strong> — Interact with terminals & NPCs</span>
                 <span><strong>Esc</strong> — Close active panel</span>
               </div>

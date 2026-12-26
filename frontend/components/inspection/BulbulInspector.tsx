@@ -59,8 +59,16 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
   const [latestRecord, setLatestRecord] =
     useState<InspectionRecordResponse | null>(null);
   const [history, setHistory] = useState<InspectionRecordResponse[]>([]);
+  const [wakingBackend, setWakingBackend] = useState(false);
+  const [audioMuted, setAudioMuted] = useState(false);
 
-  async function refreshStatusAndHistory() {
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setAudioMuted(window.localStorage.getItem("sarvam_bureau_audio_muted") === "1");
+    }
+  }, []);
+
+  async function refreshStatusAndHistory(retryCount = 0) {
     setStatusError(null);
     try {
       const [h, s, recent] = await Promise.all([
@@ -68,10 +76,19 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
         fetchBulbulStatus(),
         fetchRecentInspections(5),
       ]);
+      setWakingBackend(false);
       setHealth(h);
       setIntegration(s);
       setHistory(recent);
     } catch (err) {
+      if (retryCount < 1) {
+        setWakingBackend(true);
+        window.setTimeout(() => {
+          void refreshStatusAndHistory(retryCount + 1);
+        }, 4000);
+        return;
+      }
+      setWakingBackend(false);
       setStatusError(formatApiError(err, "Cannot reach Bureau backend."));
     }
   }
@@ -148,7 +165,7 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
         <button
           type="button"
           className="btn-secondary"
-          onClick={refreshStatusAndHistory}
+          onClick={() => refreshStatusAndHistory(0)}
           disabled={submitting}
         >
           Refresh Status
@@ -182,6 +199,12 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
           )}
         </div>
       </div>
+
+      {wakingBackend && (
+        <div className="callout callout-blocked" role="status">
+          <strong>Waking up Bureau backend…</strong> Free-tier server is cold-starting; retrying automatically.
+        </div>
+      )}
 
       {statusError && (
         <div className="callout callout-failed" role="alert">
@@ -346,6 +369,7 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
               </p>
               <audio
                 controls
+                muted={audioMuted}
                 preload="metadata"
                 src={getAudioFullUrl(latestRecord.audio_artifact.audio_url)}
               >

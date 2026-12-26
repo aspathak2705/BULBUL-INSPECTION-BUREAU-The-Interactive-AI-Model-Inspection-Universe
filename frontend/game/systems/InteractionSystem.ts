@@ -17,6 +17,8 @@ export class InteractionSystem {
   private readonly onInteract: (event: InteractionEvent) => void;
   private readonly keyE: Phaser.Input.Keyboard.Key | null;
   private readonly keyEnter: Phaser.Input.Keyboard.Key | null;
+  private readonly onWindowKeyDown: (ev: KeyboardEvent) => void;
+  private isLocked = false;
   private activePoint: InteractablePoint | null = null;
   private lastTriggerAt = 0;
 
@@ -51,6 +53,27 @@ export class InteractionSystem {
       this.keyE = null;
       this.keyEnter = null;
     }
+
+    this.onWindowKeyDown = (ev: KeyboardEvent) => {
+      if (ev.repeat || this.isLocked || !this.activePoint) return;
+      const tag = typeof document !== "undefined" ? document.activeElement?.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (ev.key === "e" || ev.key === "E" || ev.key === "Enter") {
+        this.triggerActive();
+      }
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("keydown", this.onWindowKeyDown);
+    }
+  }
+
+  private triggerActive(): void {
+    if (!this.activePoint) return;
+    const now = performance.now();
+    if (now - this.lastTriggerAt > 280) {
+      this.lastTriggerAt = now;
+      this.onInteract({ point: this.activePoint });
+    }
   }
 
   get currentTarget(): InteractablePoint | null {
@@ -58,6 +81,7 @@ export class InteractionSystem {
   }
 
   update(playerX: number, playerY: number, locked = false): void {
+    this.isLocked = locked;
     const activeTag =
       typeof document !== "undefined" ? document.activeElement?.tagName : "";
     if (
@@ -101,15 +125,14 @@ export class InteractionSystem {
       (this.keyEnter && Phaser.Input.Keyboard.JustDown(this.keyEnter));
 
     if (pressed) {
-      const now = performance.now();
-      if (now - this.lastTriggerAt > 280) {
-        this.lastTriggerAt = now;
-        this.onInteract({ point: nearest });
-      }
+      this.triggerActive();
     }
   }
 
   destroy(): void {
+    if (typeof window !== "undefined") {
+      window.removeEventListener("keydown", this.onWindowKeyDown);
+    }
     this.promptContainer.destroy(true);
   }
 }

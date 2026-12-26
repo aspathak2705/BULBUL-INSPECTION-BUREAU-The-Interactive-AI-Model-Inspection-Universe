@@ -46,7 +46,7 @@ export function TitleMenu() {
         <button
           type="button"
           className="rpg-img-btn rpg-btn-reset"
-          onClick={() => go("/bureau#bulbul-inspector-heading", "Loading Divisions...")}
+          onClick={() => go("/bureau#bureau-divisions-heading", "Loading Divisions...")}
           aria-label="Open Division Registry"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}

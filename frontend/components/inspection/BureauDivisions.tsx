@@ -318,6 +318,24 @@ export function BureauDivisions({ onSendToBulbul }: BureauDivisionsProps) {
             Independently transcribe a persisted Bulbul V4 Pro audio artifact using{" "}
             <code>saaras:v4</code> and inspect text discrepancy (WER/CER).
           </p>
+          {succeededInspections.length === 0 && (
+            <div className="callout callout-blocked">
+              <strong>No Bulbul audio yet.</strong> Generate one sample in{" "}
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ padding: "0.15rem 0.45rem", fontSize: "0.75rem", marginLeft: "0.25rem" }}
+                onClick={() =>
+                  document
+                    .getElementById("bulbul-inspector-heading")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                Flagship Division
+              </button>{" "}
+              first, then return here to transcribe and calculate WER/CER.
+            </div>
+          )}
           <div className="field-grid">
             <div className="field">
               <label htmlFor="saaras-inspection">Bulbul Audio Artifact</label>

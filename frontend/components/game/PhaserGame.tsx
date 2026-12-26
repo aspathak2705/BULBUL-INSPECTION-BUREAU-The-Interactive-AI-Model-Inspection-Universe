@@ -114,6 +114,11 @@ export function PhaserGame() {
     containerRef.current?.focus();
   }
 
+  function dispatchKey(type: "keydown" | "keyup", key: string, code: string) {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true }));
+  }
+
   return (
     <div className="game-frame" aria-label="Phaser 3 Bureau viewport">
       <div className="game-frame-header">
@@ -162,7 +167,7 @@ export function PhaserGame() {
 
       <div className="hud-strip">
         <span className="meta-sub">
-          Move: <code>WASD</code> / <code>Arrow Keys</code> · Interact:{" "}
+          Move: <code>WASD</code> / <code>Arrows</code> · Run: <code>Shift</code> · Interact:{" "}
           <code>E</code> / <code>Enter</code> · Close: <code>Esc</code>
         </span>
         <span className="meta-sub">
@@ -174,6 +179,69 @@ export function PhaserGame() {
             </>
           ) : null}
         </span>
+      </div>
+
+      {/* Touch D-Pad + Interact (shown on mobile/narrow viewports via CSS) */}
+      <div className="touch-controls" aria-label="Touch game controls">
+        <div className="touch-dpad">
+          <div />
+          <button
+            type="button"
+            className="touch-btn"
+            aria-label="Move Up"
+            onPointerDown={() => dispatchKey("keydown", "w", "KeyW")}
+            onPointerUp={() => dispatchKey("keyup", "w", "KeyW")}
+            onPointerLeave={() => dispatchKey("keyup", "w", "KeyW")}
+            onPointerCancel={() => dispatchKey("keyup", "w", "KeyW")}
+          >
+            ▲
+          </button>
+          <div />
+          <button
+            type="button"
+            className="touch-btn"
+            aria-label="Move Left"
+            onPointerDown={() => dispatchKey("keydown", "a", "KeyA")}
+            onPointerUp={() => dispatchKey("keyup", "a", "KeyA")}
+            onPointerLeave={() => dispatchKey("keyup", "a", "KeyA")}
+            onPointerCancel={() => dispatchKey("keyup", "a", "KeyA")}
+          >
+            ◀
+          </button>
+          <button
+            type="button"
+            className="touch-btn"
+            aria-label="Move Down"
+            onPointerDown={() => dispatchKey("keydown", "s", "KeyS")}
+            onPointerUp={() => dispatchKey("keyup", "s", "KeyS")}
+            onPointerLeave={() => dispatchKey("keyup", "s", "KeyS")}
+            onPointerCancel={() => dispatchKey("keyup", "s", "KeyS")}
+          >
+            ▼
+          </button>
+          <button
+            type="button"
+            className="touch-btn"
+            aria-label="Move Right"
+            onPointerDown={() => dispatchKey("keydown", "d", "KeyD")}
+            onPointerUp={() => dispatchKey("keyup", "d", "KeyD")}
+            onPointerLeave={() => dispatchKey("keyup", "d", "KeyD")}
+            onPointerCancel={() => dispatchKey("keyup", "d", "KeyD")}
+          >
+            ▶
+          </button>
+        </div>
+        <button
+          type="button"
+          className="touch-btn touch-action-btn"
+          aria-label="Interact"
+          onClick={() => {
+            dispatchKey("keydown", "e", "KeyE");
+            window.setTimeout(() => dispatchKey("keyup", "e", "KeyE"), 80);
+          }}
+        >
+          E · Interact
+        </button>
       </div>
 
       {status === "error" && errorMessage && (

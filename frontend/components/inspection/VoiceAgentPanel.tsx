@@ -250,11 +250,15 @@ export function VoiceAgentPanel() {
               type="password"
               className="field-input"
               autoComplete="off"
-              placeholder="Temporary browser key (cleared on launch)…"
+              placeholder="Optional: temporary key for live mic chat…"
               value={sessionKey}
               onChange={(e) => setSessionKey(e.target.value)}
               aria-label="Temporary Samvaad session key"
             />
+            <span className="meta-sub" style={{ margin: 0 }}>
+              Key is kept in memory only for live browser mic sessions. The 8 backend
+              tool endpoints below can be inspected without a key.
+            </span>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
               <button type="submit" className="btn-primary" disabled={!isReady}>
                 {widgetState === "mounted" || widgetState === "connected"
