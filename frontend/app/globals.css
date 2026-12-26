@@ -191,13 +191,15 @@ code {
 
 .phaser-container {
   width: 100%;
-  max-width: 960px;
+  max-width: none;
   aspect-ratio: 16 / 9;
-  margin: 0 auto;
-  background: #1e1610;
-  border: 1px solid var(--shoji-border);
+  margin: 0;
+  background-image: url("/assets/tiles/floor_wood_dark.png");
+  background-repeat: repeat;
+  border: 1px solid var(--brass);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  overflow: hidden;
 }
 
 .phaser-container canvas {
@@ -205,12 +207,14 @@ code {
   width: 100% !important;
   height: 100% !important;
   image-rendering: pixelated;
+  object-fit: cover;
 }
 
 .game-stage-wrap {
   position: relative;
-  max-width: 960px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .dialog-overlay {
@@ -234,8 +238,9 @@ code {
 }
 
 .hud-strip {
-  max-width: 960px;
-  margin: 0.65rem auto 0;
+  width: 100%;
+  max-width: none;
+  margin: 0.45rem 0 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -977,8 +982,8 @@ code {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(22, 14, 10, 0.9) 0%,
-    rgba(26, 17, 12, 0.88) 100%
+    rgba(16, 10, 8, 0.52) 0%,
+    rgba(16, 10, 8, 0.62) 100%
   );
   pointer-events: none;
   z-index: 0;
@@ -987,8 +992,30 @@ code {
 .bureau-content-wrap {
   position: relative;
   z-index: 1;
-  max-width: 1760px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.bureau-stage .panel {
+  padding: 0.5rem 0.6rem;
+  background-image: linear-gradient(rgba(18, 12, 9, 0.84), rgba(18, 12, 9, 0.84)),
+    url("/assets/tiles/wall_wood_panel.png");
+  background-repeat: repeat;
+  border: 1px solid rgba(206, 162, 86, 0.55);
+}
+
+.bureau-stage .phaser-container {
+  height: calc(100vh - 180px);
+  min-height: 460px;
+  aspect-ratio: auto;
+}
+
+.bureau-sidebar .panel {
+  background-image: linear-gradient(rgba(18, 12, 9, 0.88), rgba(18, 12, 9, 0.88)),
+    url("/assets/tiles/wall_dark_panel.png");
+  background-repeat: repeat;
+  border: 1px solid rgba(206, 162, 86, 0.45);
 }
 
 .bureau-topbar-rpg {
@@ -997,11 +1024,13 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.65rem 0.95rem;
-  margin-bottom: 0.9rem;
-  background: rgba(28, 19, 13, 0.92);
-  border: 1px solid rgba(206, 162, 86, 0.45);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  padding: 0.55rem 0.9rem;
+  margin-bottom: 0.65rem;
+  background-image: linear-gradient(rgba(18, 12, 9, 0.82), rgba(18, 12, 9, 0.82)),
+    url("/assets/tiles/wall_wood_panel.png");
+  background-repeat: repeat;
+  border: 1px solid rgba(206, 162, 86, 0.55);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
 }
 
 .bureau-brand {
