@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   fetchVoiceAgentStatus,
   formatApiError,
   getApiBaseUrl,
   type VoiceAgentStatusResponse,
 } from "@/lib/api";
+
+const WIDGET_CONTAINER_ID = "sarvam-bureau-voice-widget";
 
 const TOOL_DESCRIPTIONS: Record<string, string> = {
   list_cases: "List registered Bureau investigation cases.",
@@ -26,6 +28,14 @@ export function VoiceAgentPanel() {
   const [showTools, setShowTools] = useState(false);
   const [copiedTool, setCopiedTool] = useState<string | null>(null);
 
+  // Official @sarvam/voice-agents-embed session state (memory-only, never stored)
+  const [sessionKey, setSessionKey] = useState("");
+  const [widgetState, setWidgetState] = useState<
+    "idle" | "mounted" | "connected" | "error"
+  >("idle");
+  const [widgetMessage, setWidgetMessage] = useState<string | null>(null);
+  const widgetContainerRef = useRef<HTMLDivElement | null>(null);
+
   async function loadStatus() {
     setLoading(true);
     setErrorMsg(null);
@@ -42,7 +52,85 @@ export function VoiceAgentPanel() {
 
   useEffect(() => {
     loadStatus();
+    const containerEl = widgetContainerRef.current;
+    return () => {
+      if (containerEl) {
+        containerEl.innerHTML = "";
+      }
+    };
   }, []);
+
+  async function handleMountWidget(e: React.FormEvent) {
+    e.preventDefault();
+    const ids = status?.dashboard_ids;
+    const trimmedKey = sessionKey.trim();
+    if (!ids?.org_id || !ids?.workspace_id || !ids?.app_id) {
+      setWidgetState("error");
+      setWidgetMessage(
+        "Backend dashboard IDs are not available yet. Redeploy backend after setting Voice Agent IDs."
+      );
+      return;
+    }
+    if (!trimmedKey) {
+      setWidgetState("error");
+      setWidgetMessage(
+        "Enter a temporary browser session API key to launch the Samvaad voice widget (kept in memory only)."
+      );
+      return;
+    }
+
+    setWidgetMessage(null);
+    try {
+      const mod = await import("@sarvam/voice-agents-embed");
+      const container = widgetContainerRef.current;
+      if (!container) return;
+      container.innerHTML = "";
+      mod.initSarvamWidget(WIDGET_CONTAINER_ID, {
+        apiKey: trimmedKey,
+        orgId: ids.org_id,
+        workspaceId: ids.workspace_id,
+        appId: ids.app_id,
+        userId: `inspector_${Date.now()}`,
+        buttonText: "Talk to Bureau Agent",
+        title: "Sarvam Bureau Voice Inspector",
+        buttonColor: "#c99a4b",
+        textColor: "#1e1610",
+        position: "bottom-right",
+        onConnect: () => {
+          setWidgetState("connected");
+          setWidgetMessage("Live Samvaad voice session connected.");
+        },
+        onDisconnect: () => {
+          setWidgetState("mounted");
+          setWidgetMessage("Voice session ended.");
+        },
+        onError: (err) => {
+          setWidgetState("error");
+          setWidgetMessage(err || "Samvaad widget connection error.");
+        },
+      });
+      setSessionKey("");
+      setWidgetState("mounted");
+      setWidgetMessage(
+        "Official @sarvam/voice-agents-embed widget initialized (bottom-right launcher)."
+      );
+    } catch (err) {
+      setWidgetState("error");
+      setWidgetMessage(
+        err instanceof Error
+          ? err.message
+          : "Failed to load @sarvam/voice-agents-embed."
+      );
+    }
+  }
+
+  function handleUnmountWidget() {
+    if (widgetContainerRef.current) {
+      widgetContainerRef.current.innerHTML = "";
+    }
+    setWidgetState("idle");
+    setWidgetMessage("Voice widget closed.");
+  }
 
   async function copyToolUrl(toolName: string) {
     const url = `${getApiBaseUrl()}/api/v1/voice-agent/tools/${toolName}`;
@@ -78,7 +166,7 @@ export function VoiceAgentPanel() {
           <div>
             <span className="pixel-label">BUREAU VOICE INSPECTOR · SAMVAAD</span>
             <h2 id="voice-agent-heading" className="panel-title">
-              Voice Agent Readiness
+              Voice Agent (SDK + Tools)
             </h2>
           </div>
         </div>
@@ -112,12 +200,12 @@ export function VoiceAgentPanel() {
                   style={{ width: 20, height: 20, objectFit: "contain" }}
                 />
                 <strong style={{ color: isReady ? "var(--brass)" : "var(--vermilion)" }}>
-                  {status.status}
+                  {widgetState === "connected" ? "LIVE_CONNECTED" : status.status}
                 </strong>
               </div>
               <span className="meta-sub">
                 {isReady
-                  ? "Backend env configured · Bearer-auth active"
+                  ? "Official @sarvam/voice-agents-embed integrated"
                   : status.blocker || "Dashboard IDs missing"}
               </span>
             </div>
@@ -144,28 +232,57 @@ export function VoiceAgentPanel() {
             </div>
           )}
 
-          <div
-            className="status-card"
-            style={{
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              gap: "0.65rem",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/ui/mascot_cat.png"
-              alt=""
-              className="pixel-art"
-              style={{ width: 32, height: 32, objectFit: "contain", flexShrink: 0 }}
+          {/* Memory-only launcher for official @sarvam/voice-agents-embed */}
+          <form onSubmit={handleMountWidget} className="status-card" style={{ gap: "0.45rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/ui/mascot_cat.png"
+                alt=""
+                className="pixel-art"
+                style={{ width: 24, height: 24, objectFit: "contain" }}
+              />
+              <span className="meta-label" style={{ margin: 0 }}>
+                Launch Samvaad Voice Session (No Secrets Stored)
+              </span>
+            </div>
+            <input
+              type="password"
+              className="field-input"
+              autoComplete="off"
+              placeholder="Temporary browser key (cleared on launch)…"
+              value={sessionKey}
+              onChange={(e) => setSessionKey(e.target.value)}
+              aria-label="Temporary Samvaad session key"
             />
-            <p className="meta-sub" style={{ margin: 0 }}>
-              <strong>Honest Status:</strong> No live Samvaad browser audio session is
-              simulated here. Connect the Samvaad dashboard agent to the HTTPS tool
-              endpoints below using your server-side bearer token.
-            </p>
-          </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+              <button type="submit" className="btn-primary" disabled={!isReady}>
+                {widgetState === "mounted" || widgetState === "connected"
+                  ? "Restart Widget"
+                  : "Launch Voice Widget"}
+              </button>
+              {(widgetState === "mounted" || widgetState === "connected") && (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={handleUnmountWidget}
+                >
+                  Close Widget
+                </button>
+              )}
+            </div>
+            {widgetMessage && (
+              <p
+                className="meta-sub"
+                style={{
+                  margin: 0,
+                  color: widgetState === "error" ? "var(--vermilion)" : "var(--moss)",
+                }}
+              >
+                {widgetMessage}
+              </p>
+            )}
+          </form>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
             <button
@@ -205,6 +322,9 @@ export function VoiceAgentPanel() {
           )}
         </div>
       )}
+
+      {/* Mount point for official @sarvam/voice-agents-embed */}
+      <div id={WIDGET_CONTAINER_ID} ref={widgetContainerRef} />
     </section>
   );
 }

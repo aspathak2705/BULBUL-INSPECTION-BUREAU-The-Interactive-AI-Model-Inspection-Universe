@@ -1390,3 +1390,38 @@ code {
   border-color: var(--brass);
   background: rgba(201, 154, 75, 0.08);
 }
+
+/* ---- Compact Product Registry Cards (zero clipping in right rail) ---- */
+.registry-cards {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.registry-card {
+  background: var(--timber-elevated);
+  border: 1px solid var(--shoji-border);
+  padding: 0.55rem 0.7rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.registry-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.registry-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.76rem;
+  color: var(--parchment-muted);
+  word-break: break-word;
+}
+
+.registry-req {
+  overflow-wrap: anywhere;
+}

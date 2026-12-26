@@ -274,43 +274,36 @@ export function BureauDivisions({ onSendToBulbul }: BureauDivisionsProps) {
         </div>
       )}
 
-      {/* Registry Tab */}
+      {/* Registry Tab — compact cards so nothing clips inside the right rail */}
       {tab === "registry" && (
-        <div className="table-wrap">
-          <table className="registry-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Model ID</th>
-                <th>Division</th>
-                <th>Status</th>
-                <th>Last Request ID</th>
-                <th>Latency</th>
-              </tr>
-            </thead>
-            <tbody>
-              {catalog.map((p) => (
-                <tr key={p.product_key}>
-                  <td><strong>{p.name}</strong></td>
-                  <td><code>{p.model_id}</code></td>
-                  <td>{p.division}</td>
-                  <td>
-                    <span className={`badge badge-${p.status.toLowerCase()}`}>
-                      {p.status}
-                    </span>
-                  </td>
-                  <td>
-                    <code className="small-id">
-                      {p.last_request_id || "—"}
-                    </code>
-                  </td>
-                  <td>
+        <div>
+          <div className="registry-cards">
+            {catalog.map((p) => (
+              <div key={p.product_key} className="registry-card">
+                <div className="registry-card-top">
+                  <strong>{p.name}</strong>
+                  <span className={`badge badge-${p.status.toLowerCase()}`}>
+                    {p.status}
+                  </span>
+                </div>
+                <div className="registry-card-meta">
+                  <span>
+                    Model: <code>{p.model_id}</code>
+                  </span>
+                  <span>Division: {p.division}</span>
+                  <span>
+                    Latency:{" "}
                     {p.last_duration_ms != null ? `${p.last_duration_ms} ms` : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                  {p.last_request_id && (
+                    <span className="registry-req">
+                      Req: <code className="small-id">{p.last_request_id}</code>
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
           <p className="meta-sub" style={{ marginTop: "0.75rem" }}>
             Status is derived from persisted SQLite execution records. A product is marked{" "}
             <code>LIVE_VERIFIED</code> only after a real successful API response is stored.

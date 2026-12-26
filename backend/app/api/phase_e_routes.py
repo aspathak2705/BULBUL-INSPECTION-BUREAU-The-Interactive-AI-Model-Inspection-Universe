@@ -56,6 +56,15 @@ def voice_agent_status(request: Request) -> Dict[str, Any]:
             else "Dashboard-provisioned Sarvam Voice Agent IDs and tool bearer token are not configured."
         ),
         "missing_env_vars": missing,
+        "dashboard_ids": (
+            {
+                "org_id": s.sarvam_voice_agent_org_id.strip(),
+                "workspace_id": s.sarvam_voice_agent_workspace_id.strip(),
+                "app_id": s.sarvam_voice_agent_app_id.strip(),
+            }
+            if configured
+            else None
+        ),
         "read_only_tools": [
             "list_cases",
             "get_case_details",

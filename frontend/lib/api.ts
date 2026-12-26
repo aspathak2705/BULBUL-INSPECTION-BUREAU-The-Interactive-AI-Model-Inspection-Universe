@@ -643,6 +643,11 @@ export interface VoiceAgentStatusResponse {
   status: "READY_FOR_CONNECT" | "BLOCKED";
   blocker: string | null;
   missing_env_vars: string[];
+  dashboard_ids?: {
+    org_id: string;
+    workspace_id: string;
+    app_id: string;
+  } | null;
   read_only_tools: string[];
 }
 
