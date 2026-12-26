@@ -5,6 +5,7 @@ import {
   fetchBackendHealth,
   fetchBulbulStatus,
   fetchRecentInspections,
+  formatApiError,
   generateBulbulInspection,
   getAudioFullUrl,
 } from "@/lib/api";
@@ -71,11 +72,7 @@ export function BulbulInspector({ prefill }: BulbulInspectorProps) {
       setIntegration(s);
       setHistory(recent);
     } catch (err) {
-      setStatusError(
-        err instanceof Error
-          ? err.message
-          : "Cannot reach FastAPI backend at localhost:8000."
-      );
+      setStatusError(formatApiError(err, "Cannot reach Bureau backend."));
     }
   }
 

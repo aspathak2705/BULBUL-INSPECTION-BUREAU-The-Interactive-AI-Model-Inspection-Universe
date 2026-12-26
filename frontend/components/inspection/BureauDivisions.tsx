@@ -6,6 +6,7 @@ import {
   fetchProductCatalog,
   fetchRecentInspections,
   fetchTranslationTestCases,
+  formatApiError,
   runEvidenceAnalysis,
   runPrismClassify,
   runSaarasTranscribe,
@@ -101,9 +102,7 @@ export function BureauDivisions({ onSendToBulbul }: BureauDivisionsProps) {
         setAuthInspectionId((firstSucceeded || ins[0]).id);
       }
     } catch (err) {
-      setLoadError(
-        err instanceof Error ? err.message : "Failed to load Bureau division data."
-      );
+      setLoadError(formatApiError(err, "Failed to load Bureau division data."));
     }
   }
 

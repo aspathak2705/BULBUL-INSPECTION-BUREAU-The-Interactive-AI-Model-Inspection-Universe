@@ -1361,3 +1361,32 @@ code {
     height: 56px;
   }
 }
+
+/* ---- Bureau Voice Inspector Panel ---- */
+.voice-tool-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.voice-tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--timber-elevated);
+  border: 1px solid var(--shoji-border);
+  padding: 0.5rem 0.65rem;
+}
+
+.voice-tool-badge {
+  font-size: 0.66rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--moss);
+  color: var(--moss);
+  background: rgba(109, 140, 93, 0.12);
+}
+
+.callout-blocked {
+  border-color: var(--brass);
+  background: rgba(201, 154, 75, 0.08);
+}

@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assests/title_emblem.png" alt="Sarvam AI Inspection Bureau Emblem" width="140" />
+<img src="assests/title_emblem.png" alt="Sarvam AI Inspection Bureau Emblem" width="132" />
 
-# 🏛️ SARVAM AI INSPECTION BUREAU
+# SARVAM AI INSPECTION BUREAU
 
 > **Every Model Has a Case. Every Case Deserves an Inspection.**
 
-*A playable, Japanese-inspired 2D pixel-art RPG and evidence-backed multi-product AI inspection platform built for the Sarvam Year-End Hackathon.*
+*An interactive, Japanese-inspired 2D pixel-art RPG and evidence-backed multi-product AI inspection platform built for the Sarvam Year-End Hackathon (Beta Testers track).*
 
 <p>
   <img src="https://img.shields.io/badge/Next.js-15.5.31-1e1610?style=for-the-badge&logo=nextdotjs&logoColor=c99a4b" alt="Next.js 15" />
@@ -14,176 +14,191 @@
   <img src="https://img.shields.io/badge/FastAPI-0.115-1e1610?style=for-the-badge&logo=fastapi&logoColor=6d8c5d" alt="FastAPI" />
   <img src="https://img.shields.io/badge/SQLite-Evidence_Ledger-1e1610?style=for-the-badge&logo=sqlite&logoColor=f3ead8" alt="SQLite" />
   <img src="https://img.shields.io/badge/Sarvam_SDK-0.1.54a1-c99a4b?style=for-the-badge&labelColor=1e1610" alt="Sarvam SDK" />
-  <img src="https://img.shields.io/badge/Products_Live--Verified-9%2F9-6d8c5d?style=for-the-badge&labelColor=1e1610" alt="9/9 Products Live Verified" />
-  <img src="https://img.shields.io/badge/Tests-28%2F28_Passing-6d8c5d?style=for-the-badge&labelColor=1e1610" alt="28/28 Tests Passing" />
+  <img src="https://img.shields.io/badge/Products_Local_Verified-10%2F10-6d8c5d?style=for-the-badge&labelColor=1e1610" alt="10/10 Local Verified" />
+  <img src="https://img.shields.io/badge/Backend_Tests-46%2F46_Passing-6d8c5d?style=for-the-badge&labelColor=1e1610" alt="46/46 Passing" />
 </p>
 
 <img src="assests/title_background.png" alt="Sarvam AI Inspection Bureau — Japanese-inspired Research Institution" width="100%" />
 
+**Live Frontend (Vercel):** [bulbul-inspection-bureau-the-intera.vercel.app](https://bulbul-inspection-bureau-the-intera.vercel.app/)  
+**Live Backend (Render Free · Demo Mode):** [bulbul-inspection-bureau-the-interactive.onrender.com](https://bulbul-inspection-bureau-the-interactive.onrender.com/health)
+
 </div>
 
 ---
 
-## 🌸 Overview
+## Problem Statement
 
-**SARVAM AI INSPECTION BUREAU** replaces static AI demo dashboards with a calm, navigable, top-down pixel-art research institution. You step into the shoes of the **Chief AI Inspector**, explore connected wooden-and-shoji departments, meet division specialists, register investigation cases, and execute **genuine, persisted Sarvam AI API inspections** directly from in-world terminals.
+Evaluating AI models — especially Indian-language speech, translation, document parsing, and reasoning models — usually happens through scattered notebooks or opaque dashboards that mix real API outputs with unverified guesses. Teams lose request IDs, confuse requested generation parameters with measured outputs, skip human listening reviews, and struggle to produce traceable verdicts.
 
-**Core Principles:**
-- 🔍 **No fake outputs or mock successes** — every product status in the registry is computed dynamically from real SQLite execution records.
-- 🧾 **Traceable evidence** — API request IDs, latencies, HTTP statuses, warnings, WAV artifacts, uploaded PDFs, and JSON evidence files are persisted locally.
-- ⚖️ **Honest evaluation** — requested generation parameters (`pace`, `pitch`, `loudness`, `intended_emotion`) are kept strictly separate from measured container properties (`duration`, `sample_rate_hz`, `file_size_bytes`). WER/CER are explicitly documented as text-discrepancy metrics, not direct pronunciation scores.
-- 🔐 **Backend-only secrets** — `SARVAM_API_KEY` never leaves the FastAPI server.
+## Solution & Product Overview
 
----
+**SARVAM AI INSPECTION BUREAU** turns model evaluation into a calm, navigable, top-down pixel-art inspection bureau. You play as the **Chief AI Inspector**, walk through connected wooden-and-shoji departments, speak with nine specialized coordinators via RPG-style typewriter dialogues, register investigation cases, execute **genuine Sarvam AI API calls**, persist machine-readable evidence, and generate versioned **ReportLab PDF dossiers** at the **Central Inspection Authority**.
 
-## 🎮 The Playable Bureau (`66 × 26` Grid · `2112 × 832 px`)
-
-Built on a crisp nearest-neighbor `32×32` tile placement grid (`pixelArt: true`, `antialias: false`, `roundPixels: true`, `zoom: 1.25`) with smooth rounded camera follow, foot-only Arcade Physics collision, bottom-centered depth sorting, subtle lantern flicker (respecting `prefers-reduced-motion`), and a typed `BureauEventBridge` between Phaser and React.
-
-**Controls:** `WASD` / `Arrow Keys` Move (normalized diagonal) · `E` / `Enter` Interact · `Esc` Close terminal (preserves exact player position & locks movement while open)
-
-### 🧭 Connected Departments & Staff
-
-| Division | Department ID | Wing / Theme | Lead Specialist | Primary Capability |
-| :--- | :--- | :--- | :--- | :--- |
-| <img src="frontend/public/assets/portraits/receptionist.png" width="44" /> **Reception & Atrium** | `reception` | South-Center · Stone & Warm Wood | **Hana Kobayashi** | Arrival hall, directory, navigation guide |
-| <img src="frontend/public/assets/portraits/bulbul_head.png" width="44" /> **Bulbul Breaker** | `bulbul_breaker` | North-West · Light Wood | **Dr. Mei Takahashi** | Edge-case & stress TTS (`bulbul:v4-pro`) |
-| <img src="frontend/public/assets/portraits/analyst.png" width="44" /> **EmotionOS** | `emotionos` | North-Center · Tatami | **Aiko Watanabe** | Emotion-intent TTS inspection (`bulbul:v4-pro`) |
-| <img src="frontend/public/assets/portraits/engineer.png" width="44" /> **Prosody Studio** | `prosody_studio` | North-East · Dark Walnut | **Kenji Sato** | Pace/pitch/loudness TTS (`bulbul:v4-pro`) |
-| <img src="frontend/public/assets/portraits/researcher.png" width="44" /> **Document Intelligence** | `document_intelligence` | East · Cream Tile | **Renji Mori** | PDF/PNG/JPEG OCR (`sarvam-vision-v1`) |
-| <img src="frontend/public/assets/portraits/dictate.png" width="44" /> **Dictate Division** | `dictate_division` | South-East · Light Wood | **Haruto Fujimoto** | Clean dictation vs Saaras (`POST /v2/dictate`) |
-| <img src="frontend/public/assets/portraits/lab_scientist.png" width="44" /> **Token Factory Lab** | `token_factory_lab` | Far-East · Dark Walnut | **Dr. Akira Nakamura** | Open-weight benchmarks vs `sarvam-105b` |
-
-<div align="center">
-  <img src="assests/chief_inspector_portrait.png" alt="Chief AI Inspector" width="120" /><br/>
-  <sub><b>Chief AI Inspector</b> — Player protagonist with 4-direction idle & walk animations</sub>
-</div>
+**Why it is useful beyond a demo:**
+- Every evaluation is tied to a unique **Case ID**, **Inspection ID**, or **Execution ID** with API request IDs, HTTP status, latency, and warnings.
+- **No fabricated outputs or mocked successes:** Product Registry statuses are computed directly from persisted SQLite execution rows.
+- **Strict evidence separation:** Directly measured metrics (`WER`, `CER`, duration, sample rate, byte size, page/block counts), model-generated assessments (`sarvam-105b`, `sarvam-prism`, Token Factory), human listener ratings (`1–5`), deterministic warnings, and missing-evidence limitations are kept separate.
+- **Backend-only secrets:** `SARVAM_API_KEY`, Supabase credentials, encryption keys, and Voice Agent bearer tokens never enter browser bundles.
 
 ---
 
-## 🧩 Verified Sarvam AI Integrations (`9 / 9 LIVE_VERIFIED`)
+## Game Experience & Controls
 
-All nine integrations execute real HTTP requests through the official **`sarvamai==0.1.54a1`** Python SDK and persist machine-readable evidence in SQLite (`backend/bureau.db`) and `backend/storage/`.
+Built on a crisp nearest-neighbor **`66 × 36` tilemap (`2112 × 1152 px`)** rendered with Phaser 3 (`pixelArt: true`, `antialias: false`, `roundPixels: true`, `zoom: 1.8`), bottom-centered depth sorting, foot-only Arcade Physics collision, smooth rounded camera follow, lantern flicker (respecting `prefers-reduced-motion`), an outdoor **Sakura Courtyard** entrance, and a typed `BureauEventBridge` connecting Phaser to React 19.
 
-| # | Product | Model / Endpoint | SDK Method | Bureau Feature | Status |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | **Bulbul V4 Pro** | `bulbul:v4-pro` (`POST /text-to-speech`) | `text_to_speech.convert` | Playable voice departments + WAV artifacts | `LIVE_VERIFIED` |
-| 2 | **Saaras V4** | `saaras:v4` (`POST /speech-to-text`) | `speech_to_text.transcribe` | Independent ASR verification + WER/CER | `LIVE_VERIFIED` |
-| 3 | **Mayura** | `mayura:v1` (`POST /translate`) | `text.translate` | Conversational & code-mixed translation | `LIVE_VERIFIED` |
-| 4 | **Sarvam-Translate** | `sarvam-translate:v1` (`POST /translate`) | `text.translate` | Formal translation side-by-side baseline | `LIVE_VERIFIED` |
-| 5 | **Sarvam 105B** | `sarvam-105b` (`POST /v2/chat/completions`) | `chat.completions_v2` | Evidence analysis + ID verification filter | `LIVE_VERIFIED` |
-| 6 | **Sarvam Prism** | `sarvam-prism` (`POST /v2/systemone`) | `decisions.create` | Structured verdict (`PASS`/`WARNING`/`FAILURE`/`INCONCLUSIVE`) | `LIVE_VERIFIED` |
-| 7 | **Sarvam Vision** | `sarvam-vision-v1` (`POST /doc-ai/v1/job/parse`) | `doc_ai.parse` | PDF/PNG/JPEG parsing, page/block counts, phrase extraction | `LIVE_VERIFIED` |
-| 8 | **Sarvam Dictate** | `dictate-v1-2026-11-11` (`POST /v2/dictate`) | `dictate.transcribe` | Clean dictation compared vs Saaras V4 | `LIVE_VERIFIED` |
-| 9 | **Token Factory** | `qwen38-27b`, `gemma4`, `glm5.3-flash`, `deepseekv4.1-flash-1017` | `chat.completions_v2` | Live model discovery + 3 deterministic benchmarks vs `105B` | `LIVE_VERIFIED` |
+### Controls
+- **Move:** `WASD` or `Arrow Keys` (normalized diagonal movement)
+- **Interact / Advance Dialogue:** `E` or `Enter`
+- **Close Dialogue / Terminal:** `Esc` (restores exact player position and unlocks movement)
+- *Not implemented:* `Shift` running, `I` inventory, `M` map.
 
-> **Competition Scoring Note:** In the hackathon form, *Mayura / Sarvam Translate* share one grouped checkbox (`8/11` eligible categories = **55 verified product points** under `3 × 10 + 5 × 5`). `Voice Agents`, `Content Studio`, and `Cowork` are honestly **not implemented** (`Cowork` has no public REST API).
+### Departments & Coordinators (9 NPCs)
+
+| Division | Room / Wing | Coordinator | Responsibility |
+| :--- | :--- | :--- | :--- |
+| **Reception & Atrium** | South-Center · Stone & Warm Wood | **Hana Kobayashi** | Arrival hall, Bureau orientation, room directory |
+| **Bulbul Breaker** | North-West · Light Wood | **Dr. Mei Takahashi** | Edge-case & stress TTS (`bulbul:v4-pro`) |
+| **EmotionOS** | North-Center · Tatami | **Aiko Watanabe** | Emotion-intent TTS inspection & Emotion Fade (`bulbul:v4-pro`) |
+| **Prosody Studio** | North-East · Dark Walnut | **Kenji Sato** | Pace, pitch & loudness TTS inspection (`bulbul:v4-pro`) |
+| **Document Intelligence** | East · Cream Tile | **Renji Mori** | PDF/PNG/JPEG parsing (`sarvam-vision-v1`) |
+| **Dictate Division** | South-East · Light Wood | **Haruto Fujimoto** | Clean dictation vs Saaras V4 (`POST /v2/dictate`) |
+| **Token Factory Lab** | Far-East · Dark Walnut | **Dr. Akira Nakamura** | Open-weight benchmarks vs `sarvam-105b` |
+| **Content Studio** | Far-East South · Framed Tatami | **Mayura Tanaka** | Multilingual audio dubbing (`POST /dubbing/jobs`) |
+| **Central Operations** | South-East Lower · Dark Walnut | **Director Takeshi Ono** | Case dossier aggregation, verdicts, Emotion Fade, cross-model chains, PDF export |
+
+**Sidebar Navigation (3 Divisions + Voice Inspector):**
+1. **FLAGSHIP DIVISION** — Bulbul V4 Pro direct verification terminal (`BulbulInspector`)
+2. **MULTI-PRODUCT INSPECTION ENGINE** — Product Registry, Saaras V4, Mayura & Sarvam-Translate, Central Authority (105B / Prism), Research Library (Vision)
+3. **CENTRAL INSPECTION AUTHORITY** — Case dossier, verdicts, Emotion Fade, Translation → Bulbul → Saaras chain, versioned PDF dossiers (`CentralAuthorityPanel`)
+4. **BUREAU VOICE INSPECTOR** — Live readiness monitor (`READY_FOR_CONNECT` / `BLOCKED`), 8 read-only tool endpoint inspector with one-click URL copy, and honest Samvaad session status (`VoiceAgentPanel`)
 
 ---
 
-## 🌐 Indian Language Coverage
+## Sarvam AI Product Integrations (10 Implemented + 1 Ready for Cloud Connect)
 
-All **10 Indian languages** (`hi-IN`, `bn-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `pa-IN`, `ta-IN`, `te-IN`) plus **English (India)** (`en-IN`) are supported across Bureau divisions:
+All 10 implemented products call real Sarvam endpoints via **`sarvamai==0.1.54a1`**, persist outputs/metadata in SQLite and artifact storage, and render results in the Bureau UI.
 
-- **Bulbul V4 Pro** (`bulbul:v4-pro`): verified native speakers configured for `en-IN`, `hi-IN`, `bn-IN`, `gu-IN`, `kn-IN`, `mr-IN`, `pa-IN`, `ta-IN`, `te-IN`.
-- **Translation (`mayura:v1` / `sarvam-translate:v1`), Saaras V4, Dictate & Document AI:** all 10 Indian languages including **Malayalam (`ml-IN`)** and **Odia (`od-IN`)**, both live-verified via `sarvam-translate:v1`. *(Note: `as-IN` is explicitly excluded from `bulbul:v4-pro` after live API verification.)*
+> **Important Status Distinction:**
+> - **Local SQLite DB (`backend/bureau.db`):** All **10/10** implemented products have real persisted `succeeded` API executions.
+> - **Live Render Free DB (ephemeral):** Currently empty (`[]` cases), so `/api/v1/catalog/products` on Render honestly reports `live_verified: false` (`IMPLEMENTED`) until cases are run or an encrypted backup is restored.
+
+| # | Product | Model / Endpoint | Role & Bureau Location | Input → Output | Evidence Persisted | Local DB Status |
+| :---: | :--- | :--- | :--- | :--- | :--- | :---: |
+| 1 | **Bulbul V4 Pro** | `bulbul:v4-pro` (`POST /text-to-speech`) | Flagship TTS in Bulbul Breaker, EmotionOS, Prosody Studio, Flagship Terminal | Text, language, speaker, pace/pitch/loudness → WAV/MP3 audio | `inspections`, `audio_artifacts`, `api_metadata`, WAV file | `LIVE_VERIFIED` (9 succeeded; 3 expected `invalid_parameters` for `as-IN`/`ml-IN`/`od-IN`) |
+| 2 | **Saaras V4** | `saaras:v4` (`POST /speech-to-text`) | Independent ASR inspection in Saaras Division & chains | Saved Bulbul audio, mode → Transcript | `product_executions`, WER/CER metrics, JSON evidence | `LIVE_VERIFIED` (5 succeeded) |
+| 3 | **Mayura** | `mayura:v1` (`POST /translate`) | Conversational & code-mixed translation in Translation Division | Source text, lang pair, mode → Translated text | `product_executions`, JSON evidence | `LIVE_VERIFIED` (2 succeeded) |
+| 4 | **Sarvam-Translate** | `sarvam-translate:v1` (`POST /translate`) | Formal translation baseline side-by-side vs Mayura | Source text, lang pair → Formal translation | `product_executions`, JSON evidence (10 Indian languages verified) | `LIVE_VERIFIED` (11 succeeded) |
+| 5 | **Sarvam 105B** | `sarvam-105b` (`POST /v2/chat/completions`) | Evidence analysis in Central Authority & Token Factory baseline | Persisted inspection evidence → Structured summary/findings | `product_executions`, linked evidence IDs | `LIVE_VERIFIED` (4 succeeded) |
+| 6 | **Sarvam Prism** | `sarvam-prism` (`POST /v2/systemone`) | Structured verdict classification in Central Authority | Inspection evidence → `PASS`/`WARNING`/`FAILURE`/`INCONCLUSIVE` + probabilities | `product_executions` (disclaimer attached) | `LIVE_VERIFIED` (1 succeeded) |
+| 7 | **Sarvam Vision** | `sarvam-vision-v1` (`POST /doc-ai/v1/job/parse`) | Document AI parsing in Document Intelligence & Research Library | PDF/PNG/JPEG (≤10 MB) → Pages, blocks, text, extracted phrases | `document_artifacts`, `product_executions`, stored doc | `LIVE_VERIFIED` (2 succeeded) |
+| 8 | **Sarvam Dictate** | API returned `dictate-v1-2026-11-11` (`dictate-v2` fallback in catalog) · `POST /v2/dictate` | Clean dictation vs Saaras V4 in Dictate Division | Bulbul WAV or uploaded clip → Clean text + Saaras agreement | `product_executions`, JSON evidence | `LIVE_VERIFIED` (1 succeeded) |
+| 9 | **Token Factory** | `qwen38-27b` (`POST /v2/chat/completions`; catalog also lists `gemma4`, `glm5.3-flash`) | Open-weight model benchmarks vs `sarvam-105b` in Token Factory Lab | Controlled prompt + model ID → Output, latency, side-by-side diff | `product_executions`, benchmark comparison | `LIVE_VERIFIED` (1 succeeded) |
+| 10 | **Content Studio (Dubbing)** | `dubbing-api` (`POST /dubbing/jobs`) | Multilingual evidence dubbing in Content Studio | Saved Bulbul WAV + target langs → Dubbed WAV export | `dubbing_jobs`, `product_executions`, exported WAV | `LIVE_VERIFIED` (1 succeeded, 1 failed) |
+| 11 | **Voice Agents (Samvaad)** | `samvaad-voice-agent` (Dashboard Agent + 8 read-only tool routes) | Read-only Bureau query tools (`list_cases`, `get_case_details`, `list_inspections`, `get_inspection_details`, `compare_inspections`, `get_document_evidence`, `get_product_execution`, `list_dubbing_jobs`) | Bearer-auth GET queries → Real SQLite JSON records | Tool endpoints verified `401` on missing/bad token; no live cloud session yet | `READY_FOR_CONNECT` / `BLOCKED` |
+
+> **Language Coverage Note:**
+> - **Translation (`mayura:v1` / `sarvam-translate:v1`):** All 10 Indian languages verified in local SQLite (`bn-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `pa-IN`, `ta-IN`, `te-IN`).
+> - **Bulbul V4 Pro (`bulbul:v4-pro`):** Verified speakers for `en-IN`, `hi-IN`, `bn-IN`, `gu-IN`, `kn-IN`, `mr-IN`, `pa-IN`, `ta-IN`, `te-IN`. Live API confirmed `as-IN`, `ml-IN`, and `od-IN` return `invalid_parameters` on `bulbul:v4-pro`.
 
 ---
 
-## 🏗️ System Architecture
+## Multi-Product Workflows, Central Authority & PDF Dossier
+
+- **Case Management:** Create and select investigation cases bound to `bulbul:v4-pro` (`POST /api/v1/cases`, persisted in SQLite & `localStorage`).
+- **Voice Investigation Engine:** Voice Passport (`GET /api/v1/voice/passport/{id}`), PronounceIQ, Voice Chaos Lab, and **Emotion Fade Investigation** (Method A vs Method B + optional Saaras V4 analysis + human listener review `1–5`).
+- **Cross-Model Orchestration:** `POST /api/v1/workflows/translation-speech-chain` runs **Mayura / Sarvam-Translate → Bulbul V4 Pro → Saaras V4** end-to-end and logs every stage to `orchestration_runs`.
+- **Central Inspection Authority:** Aggregates case-linked evidence into 5 explicit layers:
+  1. Directly measured evidence
+  2. Model-generated assessments (not ground truth)
+  3. Human assessments
+  4. Heuristics & warnings
+  5. Missing evidence & limitations
+- **Deterministic Verdict Rule (`bureau-verdict-v1.0.0`):** Produces `INCONCLUSIVE`, `FAILURE`, `NEEDS REVIEW` (`WER > 0.35`), `PASS WITH WARNINGS`, or `PASS` — never forces a `PASS` without complete evidence.
+- **Versioned PDF Dossiers:** Generated with **ReportLab**, stored under `backend/storage/reports/dossier_<uuid>.pdf` (UUID-named, path-traversal protected, HTML-escaped). Local sample dossier `dossier_e5ef2f90-2f4c-4e63-8849-44c47ded95e0.pdf` verified (`3811` bytes, valid `%PDF-1.4` header & `%%EOF`).
+
+---
+
+## Architecture & Storage
 
 ```mermaid
 flowchart LR
-  subgraph Client["Browser · Next.js 15 + Phaser 3"]
-    P["Phaser 3 BureauScene<br/>(66×26 Tilemap · Player · NPCs)"]
+  subgraph Client["Vercel · Next.js 15 + Phaser 3"]
+    P["Phaser 3 BureauScene<br/>(66×36 Tilemap · 9 Coordinators)"]
     B["Typed BureauEventBridge"]
-    UI["Department Terminals &<br/>Product Registry (React 19)"]
+    UI["Terminals, Divisions &<br/>Central Authority (React 19)"]
     P <--> B <--> UI
   end
 
-  subgraph Server["FastAPI Backend · Modular Monolith"]
-    R["Routes: Day 1 · Day 2 · Stage 3 ·<br/>Phase B · Phase C"]
-    S["Inspection Services &<br/>Deterministic Evaluators"]
+  subgraph Server["Render Free · FastAPI (Demo Mode)"]
+    R["61 OpenAPI Routes<br/>(Day 1 · Day 2 · Stage 3 · Phases B–F)"]
+    S["Services & Deterministic Evaluators"]
     A["Sarvam SDK Adapters<br/>(sarvamai==0.1.54a1)"]
-    DB[("SQLite<br/>backend/bureau.db")]
-    FS["Local Storage<br/>audio/ · evidence/ · documents/"]
+    DB[("SQLite<br/>(ephemeral on Render Free)")]
+    ST["ArtifactStorage<br/>(local or Supabase private bucket)"]
     R --> S --> A
     S --> DB
-    S --> FS
+    S --> ST
   end
 
-  UI -- "HTTP JSON (no secrets)" --> R
-  A -- "api-subscription-key" --> API["Sarvam AI Cloud API<br/>(api.sarvam.ai)"]
+  UI -- "HTTPS JSON (CORS restricted)" --> R
+  A -- "api-subscription-key" --> API["Sarvam AI Cloud API"]
 ```
+
+- **Frontend:** Next.js `15.5.31`, React `19`, TypeScript, Phaser `3.87`, deployed on Vercel.
+- **Backend:** FastAPI, Pydantic v2, Python `3.11.11` (pinned for Render builds), Uvicorn (single worker for SQLite safety), ReportLab, `cryptography` (Fernet), deployed on Render Free (`DEPLOYMENT_MODE=demo`).
+- **Database:** SQLite (`backend/bureau.db` locally; **ephemeral filesystem on Render Free** — NOT durable across restarts/redeploys).
+- **Artifact Storage:** Pluggable `ArtifactStorage` (`local` in dev, `supabase` private bucket `bureau-artifacts` in demo/prod) supporting `audio/`, `documents/`, `dubbing/`, `evidence/`, `reports/`, and encrypted `backups/`.
+- **Encrypted Backup/Restore:** `backend/scripts/demo_db_backup.py` (`backup`, `list`, `restore <backup-id> --confirm`) encrypts SQLite snapshots with Fernet (`DEMO_BACKUP_ENCRYPTION_KEY`) and verifies SHA-256 + `PRAGMA integrity_check` + `PRAGMA foreign_key_check`.
 
 ---
 
-## 🔌 Key API Endpoints
+## Security Design
 
-| Area | Method & Path | Purpose |
+- Zero secrets in `frontend/` source or compiled `.next/static/*.js` bundles (verified by regex scan).
+- `SARVAM_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DEMO_BACKUP_ENCRYPTION_KEY`, and `BUREAU_VOICE_AGENT_TOOL_TOKEN` live strictly server-side.
+- Voice Agent tool endpoints are read-only, use constant-time `hmac.compare_digest`, fail closed (`503`) if unconfigured, and return `401` on missing/invalid bearer token.
+- CORS restricted to configured `FRONTEND_URL` (no wildcard `*`). `main.py` strips whitespace and supports comma-separated origins.
+- Uploads validate extension allowlist, magic bytes (PDF/PNG/JPEG), 10 MB cap (50 MB dubbing export cap), UUID filenames, and `Path.resolve()` containment.
+- All SQLite queries are parameterized; foreign keys enforced (`PRAGMA foreign_key_check` clean).
+
+---
+
+## Environment Variable Names (No Values)
+
+| Variable | Side | Purpose |
 | :--- | :--- | :--- |
-| System | `GET /health` | Backend, SQLite, and storage readiness |
-| Registry | `GET /api/v1/catalog/products` | Live DB-derived product verification status |
-| Cases | `POST /api/v1/cases`, `GET /api/v1/cases`, `GET /api/v1/cases/{id}` | Register cases bound to `bulbul:v4-pro` & view history |
-| Voice Depts | `POST /api/v1/departments/{department_id}/inspect` | Execute `bulbul_breaker`, `emotionos`, `prosody_studio` |
-| Bulbul (Day 1) | `POST /api/v1/inspections/bulbul/generate`, `GET /api/v1/inspections/{id}/audio` | Generate & stream inline WAV/MP3 |
-| Saaras V4 | `POST /api/v1/inspections/{id}/saaras/transcribe` | Transcribe Bulbul audio + compute WER/CER |
-| Dictate | `POST /api/v1/inspections/{id}/dictate`, `POST /api/v1/dictate/upload` | Clean dictation + side-by-side Saaras comparison |
-| Translation | `POST /api/v1/translations/compare`, `GET /api/v1/translations/test-cases` | Compare `mayura:v1` vs `sarvam-translate:v1` |
-| 105B / Prism | `POST /api/v1/inspections/{id}/analysis`, `POST /api/v1/inspections/{id}/classify` | Evidence analysis & Prism decision verdict |
-| Document AI | `POST /api/v1/documents/inspect`, `GET /api/v1/documents/{id}/download` | Validate & parse PDF/PNG/JPEG, safe download |
-| Token Factory | `GET /api/v1/token-factory/{models,benchmarks}`, `POST /api/v1/token-factory/{run,compare}` | Open-weight benchmarks vs `sarvam-105b` |
+| `SARVAM_API_KEY` | Backend | Sarvam AI API authentication |
+| `SARVAM_API_BASE_URL` | Backend | Default `https://api.sarvam.ai` |
+| `SARVAM_BULBUL_MODEL` | Backend | Default `bulbul:v4-pro` |
+| `SARVAM_REQUEST_TIMEOUT_SECONDS` | Backend | Default `90.0` |
+| `ENVIRONMENT` | Backend | `development` or `production` |
+| `DEPLOYMENT_MODE` | Backend | `local`, `demo`, or `production` |
+| `BUREAU_DATABASE_URL` | Backend | SQLite URL (default `sqlite:///./bureau.db`) |
+| `STORAGE_PATH` | Backend | Local storage path (default `./storage`) |
+| `FRONTEND_URL` | Backend | Allowed CORS origin(s), e.g. `https://bulbul-inspection-bureau-the-intera.vercel.app` (no trailing slash; comma-separated supported) |
+| `ARTIFACT_STORAGE_BACKEND` | Backend | `local` or `supabase` |
+| `SUPABASE_URL` | Backend | HTTPS Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Backend | Private Storage service-role key |
+| `SUPABASE_STORAGE_BUCKET` | Backend | Default `bureau-artifacts` |
+| `DEMO_BACKUP_ENCRYPTION_KEY` | Backend | Fernet key for encrypted SQLite backups |
+| `SARVAM_VOICE_AGENT_ORG_ID` | Backend | Samvaad Org ID |
+| `SARVAM_VOICE_AGENT_WORKSPACE_ID` | Backend | Samvaad Workspace ID |
+| `SARVAM_VOICE_AGENT_APP_ID` | Backend | Samvaad App ID |
+| `BUREAU_VOICE_AGENT_TOOL_TOKEN` | Backend | Bearer token for the 8 read-only Voice Agent tools |
+| `NEXT_PUBLIC_API_BASE_URL` | Frontend | Public FastAPI base URL (no secrets) |
 
 ---
 
-## 📂 Repository Structure
+## Local Setup & Verification
 
-```text
-SARVAM AI INSPECTION BUREAU/
-├── assests/                         # Original pixel-art sprite sheets & portraits (preserved)
-├── backend/
-│   ├── app/
-│   │   ├── api/                     # routes, day2_routes, stage3_routes, phase_b_routes, phase_c_routes
-│   │   ├── core/                    # config.py, database.py (additive SQLite migrations)
-│   │   ├── integrations/sarvam/     # client, common, catalog, saaras, dictate, translate, vision, token_factory
-│   │   ├── models/bulbul_catalog.py # Verified languages & bulbul:v4-pro native speakers
-│   │   ├── repositories/            # case_repo, inspection_repo, execution_repo
-│   │   ├── schemas/                 # Pydantic v2 contracts
-│   │   └── services/                # Department, speech, dictate, translation, vision, 105B, prism, TF
-│   ├── storage/                     # audio/, evidence/, documents/ (gitignored artifacts)
-│   ├── tests/                       # 28 bounded unit & mocked-transport tests
-│   └── requirements.txt
-├── frontend/
-│   ├── app/                         # Next.js 15 App Router (/, /bureau)
-│   ├── components/
-│   │   ├── game/PhaserGame.tsx      # Client-only Phaser mount + HUD + terminal overlay
-│   │   └── inspection/              # BulbulInspector, BureauDivisions, Department/Doc/Dictate/TF panels
-│   ├── game/                        # config, events/bureauBridge, player, systems, world, scenes
-│   ├── lib/                         # api.ts, bulbulCatalog.ts
-│   ├── public/assets/               # Nearest-neighbor staged sprites & portraits
-│   └── types/inspection.ts
-├── ARCHITECTURE.md
-├── PROJECT_SCOPE.md
-├── design (1).md                    # Locked game design document (source of truth)
-└── .env.example
-```
-
----
-
-## 🚀 Setup & Run
-
-### Prerequisites
-- **Node.js 20+** & **npm 10+**
-- **Python 3.10+**
-- A valid **Sarvam AI API key** (`SARVAM_API_KEY`)
-
-### 1. Configure Environment
+### 1. Environment
 ```powershell
 Copy-Item .env.example .env
-# Edit .env and set your real SARVAM_API_KEY (never place it in frontend/.env.local)
+# Populate SARVAM_API_KEY in .env (never in frontend/.env.local)
 ```
 
-### 2. Start Backend (FastAPI)
+### 2. Backend (FastAPI)
 ```powershell
 cd backend
 python -m venv .venv
@@ -191,44 +206,65 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-Health check: `http://localhost:8000/health`
 
-### 3. Start Frontend (Next.js + Phaser 3)
+### 3. Frontend (Next.js 15 + Phaser 3)
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Open **`http://localhost:3000`** → **Enter the Bureau** (`/bureau`).
+Open `http://localhost:3000` → enter `/bureau`.
 
-### 4. Bounded Verification
+### 4. Bounded Verification Commands
 ```powershell
-# Backend tests (28 passed)
-cd backend; .\.venv\Scripts\python.exe -m pytest tests -v --tb=short
+# Backend test suite
+cd backend; .\.venv\Scripts\python.exe -m pytest tests -q --tb=short
 
-# Frontend typecheck & production build
+# Frontend TypeScript check
 npm --prefix frontend run typecheck
+
+# Frontend production build
 npm --prefix frontend run build
 ```
 
 ---
 
-## 🔐 Security & Reliability
-- `SARVAM_API_KEY` stays strictly server-side; zero keys in `NEXT_PUBLIC_*`, SQLite, logs, or frontend bundles.
-- `.env`, `*.db`, `backend/storage/audio/*`, `backend/storage/evidence/*`, and `backend/storage/documents/*` are gitignored.
-- Uploads enforce extension allowlists, PDF/PNG/JPEG magic-byte signatures, 10 MB size cap, UUID filenames, and `Path.resolve()` directory containment.
-- Empty Document AI extractions are explicitly marked `failed` (`empty_extraction`) and never displayed as `LIVE_VERIFIED`.
-- Non-whitelisted / Provisioned-Throughput Token Factory models (`deepseekv4-pro`, `kimi-k3.1-pro`) are rejected with HTTP `400`.
-- CORS restricted to configured `FRONTEND_URL` (`localhost` / `127.0.0.1`).
+## Latest Verification Results (Final Release Gate)
+
+- **Backend tests:** `46 passed, 2 warnings` (`pytest tests -q`).
+- **Frontend typecheck:** `tsc --noEmit` exit `0`.
+- **Local SQLite (`backend/bureau.db`):** `PRAGMA integrity_check = ok`, `foreign_key_check = []`; `2` cases, `12` inspections (`9` succeeded, `3` expected invalid-language failures), `9` audio artifacts, `29` product executions, `2` documents, `1` dubbing job, `1` dossier PDF, `1` orchestration run, `1` voice investigation.
+- **Live Render Backend:** `/health` `200`, `/ready` `200` (`deployment_mode: demo`, `ephemeral_database: true`, `storage_backend: supabase`, `storage_configured: true`, `sarvam_key_configured: true`), `/api/v1/voice-agent/status` `200` (`READY_FOR_CONNECT`, 0 missing env vars), `61` OpenAPI routes, Voice Agent tool auth returns `401` on missing/invalid bearer token.
+- **Live Vercel + Playwright (Edge/Chromium):** `/` loads `200` with `0` overflow across `1280×800`, `1440×900`, `1920×1080`, `390×844`; settings modal opens/closes via `Esc`; `/bureau` renders `1` crisp `<canvas>`, HUD unclipped (`hudBottom: 784 <= 800`), `WASD`/`Arrows` move player (`624,704 → 624,604 → 570,604 → 631,604`), `E` opens Hana Kobayashi dialogue, movement locked while open, `Esc` closes cleanly; Central Authority case selector width `326px` (fixed).
+- **Security Scan:** `0` secret references in `frontend/` source; `0` real secret hits in `frontend/.next/static/*.js` (`14` files scanned).
+
+## Known Limitations & Remaining External Blockers
+
+1. **Live Render CORS (P0 — external config):** `OPTIONS` and `GET` from `https://bulbul-inspection-bureau-the-intera.vercel.app` currently receive `400 Disallowed CORS origin` / missing `Access-Control-Allow-Origin`. Fix in Render Dashboard by setting `FRONTEND_URL=https://bulbul-inspection-bureau-the-intera.vercel.app` (no trailing slash) and redeploying.
+2. **Ephemeral Render Free SQLite DB (P1):** Live Render database is currently empty (`[]`). SQLite on Render Free is NOT persistent across restarts; use `backend/scripts/demo_db_backup.py` with `DEMO_BACKUP_ENCRYPTION_KEY` for encrypted backup/restore.
+3. **Voice Agents Cloud Session (P1):** Backend reports `READY_FOR_CONNECT` and all 8 read-only tools are registered and auth-protected, but no live Sarvam Samvaad cloud voice conversation has been executed from the browser yet.
+4. **Controls:** `Shift` running, `I` inventory, and `M` map are not implemented.
+5. **Bulbul V4 Pro language limits:** `as-IN`, `ml-IN`, and `od-IN` are unsupported by `bulbul:v4-pro` (verified via live API).
+6. **Dictate catalog label:** `catalog.py` displays fallback `dictate-v2`, whereas the live Sarvam Dictate API returned `dictate-v1-2026-11-11`.
+7. **Local `.env` naming note:** Local `.env` uses `SUPABASE_SECRET_KEY` / `BACKUP_ENCRYPTION_KEY`, while `config.py` reads `SUPABASE_SERVICE_ROLE_KEY` / `DEMO_BACKUP_ENCRYPTION_KEY` (Render already reports `storage_configured: true`).
 
 ---
 
-## 📚 Additional Documentation
-- [PROJECT_SCOPE.md](PROJECT_SCOPE.md) — product scope and boundaries
+## Hackathon Track Alignment & Demo Walkthrough
+
+**Track:** Beta Testers / Build with Sarvam  
+**Core Demo Flow (3–4 min):**
+1. Open the Title Screen (`/`) → click **Enter the Bureau**.
+2. Walk with `WASD`/`Arrows` to Reception Desk → press `E` → meet **Hana Kobayashi**.
+3. Walk north to **Bulbul Breaker**, **EmotionOS**, or **Prosody Studio** → register/select a case → run a real `bulbul:v4-pro` inspection → play WAV inline.
+4. Open **Multi-Product Inspection Engine** → show **Product Registry**, run **Saaras V4** (`WER/CER`), compare **Mayura vs Sarvam-Translate**, and inspect **Document AI / Dictate / Token Factory / Content Studio**.
+5. Open **Central Inspection Authority** → show 5-layer evidence separation, deterministic verdict (`bureau-verdict-v1.0.0`), **Emotion Fade**, **Translate → Bulbul → Saaras** chain, and download the versioned PDF dossier.
+
+---
+
+## Preserved Documentation
 - [ARCHITECTURE.md](ARCHITECTURE.md) — modular monolith & data-flow design
 - [design (1).md](design%20(1).md) — locked Japanese pixel-art RPG design document
-
----
 
 <div align="center">
   <sub>Built for the <b>Sarvam Year-End Hackathon</b> · Every Model Has a Case. Every Case Deserves an Inspection.</sub>

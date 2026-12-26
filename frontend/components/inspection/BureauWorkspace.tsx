@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BulbulInspector } from "@/components/inspection/BulbulInspector";
 import { BureauDivisions } from "@/components/inspection/BureauDivisions";
 import { CentralAuthorityPanel } from "@/components/inspection/CentralAuthorityPanel";
+import { VoiceAgentPanel } from "@/components/inspection/VoiceAgentPanel";
 
 type DivisionTab = "flagship" | "multi" | "authority";
 
@@ -90,6 +91,7 @@ export function BureauWorkspace() {
       <BulbulInspector prefill={prefill} />
       <BureauDivisions onSendToBulbul={handleSendToBulbul} />
       <CentralAuthorityPanel />
+      <VoiceAgentPanel />
     </>
   );
 }

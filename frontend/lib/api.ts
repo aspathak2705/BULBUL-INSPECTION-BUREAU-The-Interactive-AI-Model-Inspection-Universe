@@ -638,6 +638,36 @@ export async function runTranslationSpeechChain(payload: {
   return res.json();
 }
 
+export interface VoiceAgentStatusResponse {
+  configured: boolean;
+  status: "READY_FOR_CONNECT" | "BLOCKED";
+  blocker: string | null;
+  missing_env_vars: string[];
+  read_only_tools: string[];
+}
+
+export async function fetchVoiceAgentStatus(): Promise<VoiceAgentStatusResponse> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/voice-agent/status`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export function getApiBaseUrl(): string {
+  return API_BASE_URL;
+}
+
+export function formatApiError(err: unknown, fallback: string): string {
+  if (err instanceof TypeError && /failed to fetch/i.test(err.message)) {
+    return (
+      `Cannot reach Bureau API (${API_BASE_URL}). ` +
+      `Check that the backend is awake and FRONTEND_URL allows this origin.`
+    );
+  }
+  return err instanceof Error ? err.message : fallback;
+}
+
 export async function fetchOrchestratorRuns(caseId?: string): Promise<Array<Record<string, unknown>>> {
   const qs = caseId ? `?case_id=${encodeURIComponent(caseId)}` : "";
   const res = await fetch(`${API_BASE_URL}/api/v1/orchestrator/runs${qs}`, {

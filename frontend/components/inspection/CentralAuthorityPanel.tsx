@@ -7,6 +7,7 @@ import {
   fetchCases,
   fetchOrchestratorRuns,
   fetchVoiceInvestigations,
+  formatApiError,
   generateCaseDossierPdf,
   getDossierPdfDownloadUrl,
   runEmotionFadeInvestigation,
@@ -48,7 +49,7 @@ export function CentralAuthorityPanel({ onClose }: { onClose?: () => void } = {}
         if (list.length > 0) setCaseId(list[0].id);
       })
       .catch((err) => {
-        if (!cancelled) setErrorMsg(err instanceof Error ? err.message : "Failed to load cases.");
+        if (!cancelled) setErrorMsg(formatApiError(err, "Failed to load cases."));
       });
     return () => {
       cancelled = true;
