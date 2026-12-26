@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BulbulInspector } from "@/components/inspection/BulbulInspector";
 import { BureauDivisions } from "@/components/inspection/BureauDivisions";
+import { CentralAuthorityPanel } from "@/components/inspection/CentralAuthorityPanel";
 
 export function BureauWorkspace() {
   const [prefill, setPrefill] = useState<{
@@ -24,6 +25,7 @@ export function BureauWorkspace() {
     <>
       <BulbulInspector prefill={prefill} />
       <BureauDivisions onSendToBulbul={handleSendToBulbul} />
+      <CentralAuthorityPanel />
     </>
   );
 }

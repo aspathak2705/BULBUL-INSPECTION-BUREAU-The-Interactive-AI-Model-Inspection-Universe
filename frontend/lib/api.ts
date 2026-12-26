@@ -492,3 +492,157 @@ export async function refreshDubbingJob(recordId: string): Promise<DubbingJobRec
 export function getDubbingExportAudioUrl(recordId: string, exportId: string): string {
   return `${API_BASE_URL}/api/v1/dubbing/jobs/${recordId}/exports/${exportId}/audio`;
 }
+
+export interface CaseDossierSummary {
+  generated_at: string;
+  rule_version: string;
+  case: CaseRecord;
+  verdict: string;
+  rationale: string;
+  department_tracker: Array<{ department_id: string; label: string; status: string }>;
+  evidence_layers: {
+    directly_measured: Record<string, unknown>;
+    model_generated_assessments: Array<Record<string, unknown>>;
+    human_assessments: Array<Record<string, unknown>>;
+    heuristics_and_warnings: string[];
+    missing_evidence_and_limitations: string[];
+  };
+  timeline: Array<{ id: string; event_type: string; summary: string; created_at: string }>;
+  prior_reports: Array<{
+    id: string;
+    version: number;
+    verdict: string;
+    pdf_filename: string | null;
+    pdf_size_bytes: number | null;
+    created_at: string;
+  }>;
+}
+
+export interface GeneratedDossierReport {
+  id: string;
+  case_id: string;
+  version: number;
+  verdict: string;
+  rule_version: string;
+  rationale: string;
+  pdf_filename: string;
+  pdf_size_bytes: number;
+  download_url: string;
+  created_at: string;
+}
+
+export async function fetchCaseDossier(caseId: string): Promise<CaseDossierSummary> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/cases/${caseId}/dossier`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function generateCaseDossierPdf(caseId: string): Promise<GeneratedDossierReport> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/cases/${caseId}/dossier/generate`, {
+    method: "POST",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export function getDossierPdfDownloadUrl(reportId: string): string {
+  return `${API_BASE_URL}/api/v1/reports/${reportId}/download`;
+}
+
+export interface VoiceInvestigationRecord {
+  id: string;
+  case_id: string | null;
+  investigation_type: string;
+  department_id: string;
+  status: string;
+  source_text: string;
+  language_code: string;
+  speaker: string;
+  model_id: string;
+  results: Record<string, unknown>;
+  saaras_analysis: Record<string, unknown> | null;
+  acoustic_metrics: Record<string, unknown> | null;
+  conclusion: string | null;
+  created_at: string;
+}
+
+export async function fetchVoiceInvestigations(caseId?: string): Promise<VoiceInvestigationRecord[]> {
+  const qs = caseId ? `?case_id=${encodeURIComponent(caseId)}` : "";
+  const res = await fetch(`${API_BASE_URL}/api/v1/voice/investigations${qs}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function runEmotionFadeInvestigation(payload: {
+  passage: string;
+  language_code: string;
+  speaker: string;
+  pace?: number;
+  case_id?: string;
+}): Promise<VoiceInvestigationRecord> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/voice/emotion-fade/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function analyzeEmotionFadeSaaras(investigationId: string): Promise<VoiceInvestigationRecord> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/voice/emotion-fade/${investigationId}/analyze-saaras`, {
+    method: "POST",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function submitHumanReview(
+  investigationId: string,
+  payload: {
+    method_reviewed: string;
+    emotional_consistency?: number;
+    naturalness?: number;
+    continuity?: number;
+    delivery_change?: number;
+    preference?: string;
+    notes?: string;
+  }
+): Promise<Record<string, unknown>> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/voice/investigations/${investigationId}/review`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function runTranslationSpeechChain(payload: {
+  source_text: string;
+  source_language_code: string;
+  target_language_code: string;
+  case_id?: string;
+  use_product_for_tts?: string;
+}): Promise<Record<string, unknown>> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/workflows/translation-speech-chain`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}
+
+export async function fetchOrchestratorRuns(caseId?: string): Promise<Array<Record<string, unknown>>> {
+  const qs = caseId ? `?case_id=${encodeURIComponent(caseId)}` : "";
+  const res = await fetch(`${API_BASE_URL}/api/v1/orchestrator/runs${qs}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(await parseErrorDetail(res));
+  return res.json();
+}

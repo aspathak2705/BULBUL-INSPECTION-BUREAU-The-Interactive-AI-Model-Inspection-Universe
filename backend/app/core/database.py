@@ -140,6 +140,88 @@ CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_created_at ON dubbing_jobs(created_a
 CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_case_id ON dubbing_jobs(case_id);
 CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_inspection_id ON dubbing_jobs(inspection_id);
 CREATE INDEX IF NOT EXISTS idx_dubbing_jobs_job_id ON dubbing_jobs(job_id);
+
+CREATE TABLE IF NOT EXISTS voice_investigations (
+    id TEXT PRIMARY KEY,
+    case_id TEXT,
+    investigation_type TEXT NOT NULL,
+    department_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    source_text TEXT NOT NULL,
+    language_code TEXT NOT NULL,
+    speaker TEXT NOT NULL,
+    model_id TEXT NOT NULL,
+    settings_json TEXT NOT NULL,
+    results_json TEXT NOT NULL,
+    saaras_analysis_json TEXT,
+    acoustic_metrics_json TEXT,
+    conclusion TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS human_reviews (
+    id TEXT PRIMARY KEY,
+    investigation_id TEXT NOT NULL,
+    case_id TEXT,
+    method_reviewed TEXT NOT NULL,
+    emotional_consistency INTEGER,
+    naturalness INTEGER,
+    continuity INTEGER,
+    delivery_change INTEGER,
+    preference TEXT,
+    notes TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (investigation_id) REFERENCES voice_investigations(id) ON DELETE CASCADE,
+    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS orchestration_runs (
+    id TEXT PRIMARY KEY,
+    case_id TEXT,
+    objective TEXT NOT NULL,
+    required_capabilities_json TEXT NOT NULL,
+    plan_json TEXT NOT NULL,
+    stage_results_json TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS dossier_reports (
+    id TEXT PRIMARY KEY,
+    case_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    verdict TEXT NOT NULL,
+    rule_version TEXT NOT NULL,
+    rationale TEXT NOT NULL,
+    dossier_json TEXT NOT NULL,
+    pdf_filename TEXT,
+    pdf_size_bytes INTEGER,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS case_events (
+    id TEXT PRIMARY KEY,
+    case_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    department_id TEXT,
+    summary TEXT NOT NULL,
+    reference_id TEXT,
+    metadata_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (case_id) REFERENCES cases(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_voice_inv_case_id ON voice_investigations(case_id);
+CREATE INDEX IF NOT EXISTS idx_voice_inv_type ON voice_investigations(investigation_type);
+CREATE INDEX IF NOT EXISTS idx_human_reviews_inv_id ON human_reviews(investigation_id);
+CREATE INDEX IF NOT EXISTS idx_orch_runs_case_id ON orchestration_runs(case_id);
+CREATE INDEX IF NOT EXISTS idx_dossier_reports_case_id ON dossier_reports(case_id);
+CREATE INDEX IF NOT EXISTS idx_case_events_case_id ON case_events(case_id);
 """
 
 

@@ -79,6 +79,10 @@ class Settings(BaseSettings):
         return self.storage_root / "dubbing"
 
     @property
+    def reports_dir(self) -> Path:
+        return self.storage_root / "reports"
+
+    @property
     def has_sarvam_key(self) -> bool:
         return bool(self.sarvam_api_key and self.sarvam_api_key.strip())
 
