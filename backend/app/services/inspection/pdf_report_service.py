@@ -221,4 +221,15 @@ class PdfReportService:
             )
         )
 
+        story.append(Paragraph("F. Hands-On Sarvam Beta Feedback (Observed)", h2))
+        feedback_items = [
+            "Bulbul V4 Pro: as-IN, ml-IN, and od-IN returned HTTP 400 (invalid_parameters) during live testing.",
+            "Sarvam Dictate: live /v2/dictate returned model id 'dictate-v1-2026-11-11' (catalog fallback 'dictate-v2').",
+            "Voice Agents: sarvamai==0.1.54a1 excludes Voice Agents; @sarvam/voice-agents-embed@1.0.0 expects browser apiKey instead of short-lived signed session token.",
+            "Sarvam Vision: empty extractions are explicitly marked failed (empty_extraction) rather than false success.",
+            "Translation: all 10 Indic languages (bn, gu, hi, kn, ml, mr, od, pa, ta, te) verified live.",
+        ]
+        for item in feedback_items:
+            story.append(Paragraph(f"• {_safe(item)}", body))
+
         doc.build(story)

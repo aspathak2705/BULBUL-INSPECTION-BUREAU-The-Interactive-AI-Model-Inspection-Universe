@@ -42,7 +42,7 @@ export default function LandingPage() {
               alt=""
               className="title-badge-icon pixel-art"
             />
-            <span>10 / 11 Sarvam Products Live</span>
+            <span>10 Sarvam Products Integrated</span>
           </div>
           <div className="title-badge-chip">
             {/* eslint-disable-next-line @next/next/no-img-element */}

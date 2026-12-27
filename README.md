@@ -292,6 +292,21 @@ npm --prefix frontend run build
 
 ---
 
+## Hands-On Sarvam Beta Feedback (Track: Beta Testers)
+
+Real engineering observations collected while building and testing against live Sarvam APIs:
+
+| Product | Finding | Bureau Handling |
+| :--- | :--- | :--- |
+| **Bulbul V4 Pro** (`bulbul:v4-pro`) | `as-IN`, `ml-IN`, and `od-IN` return HTTP `400 (invalid_parameters)` | Explicitly excluded from selectable TTS pairs |
+| **Sarvam Dictate** (`/v2/dictate`) | Live API returns `dictate-v1-2026-11-11` vs fallback catalog label `dictate-v2` | Persists exact returned runtime model ID |
+| **Voice Agents (Samvaad)** | `sarvamai==0.1.54a1` excludes Voice Agents; `@sarvam/voice-agents-embed@1.0.0` takes a browser `apiKey` instead of a short-lived signed session token | Memory-only temporary key input; zero secrets bundled |
+| **Sarvam Vision** (`sarvam-vision-v1`) | Empty extraction payloads can return HTTP `200` | Marked `failed (empty_extraction)` — never fake success |
+| **Translation** | All 10 Indic languages verified (`bn`, `gu`, `hi`, `kn`, `ml`, `mr`, `od`, `pa`, `ta`, `te`) | Full side-by-side Mayura vs Sarvam-Translate comparison |
+| **Observed Latencies** | `saaras:v4` ~210 ms · `sarvam-105b` ~235 ms · `sarvam-translate` ~567 ms · `mayura:v1` ~642 ms · `dictate` ~1.26 s · `vision` ~2.57 s · `qwen38-27b` ~3.11 s | Recorded per execution in `product_executions` |
+
+---
+
 ## Hackathon Track Alignment & Demo Walkthrough
 
 **Track:** Beta Testers / Build with Sarvam  

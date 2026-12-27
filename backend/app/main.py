@@ -44,12 +44,61 @@ from app.services.inspection.voice_investigation_service import VoiceInvestigati
 from app.services.inspection_service import InspectionService
 
 
+def _auto_hydrate_demo_db(settings: Settings) -> None:
+    """In demo mode on ephemeral storage, hydrate an empty DB from newest encrypted backup."""
+    import logging
+    import sqlite3
+    import sys
+    from pathlib import Path
+
+    logger = logging.getLogger("bureau.startup")
+    if settings.deployment_mode != "demo":
+        return
+    if settings.artifact_storage_backend != "supabase":
+        return
+    if not settings.demo_backup_encryption_key.strip():
+        return
+    if not settings.sqlite_path.is_file():
+        return
+    try:
+        with sqlite3.connect(f"file:{settings.sqlite_path.as_posix()}?mode=ro", uri=True) as conn:
+            count = conn.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
+        if count > 0:
+            return
+    except Exception:
+        return
+
+    try:
+        scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from app.storage.artifact_storage import build_artifact_storage
+        from demo_db_backup import list_backups, restore_backup
+
+        storage = build_artifact_storage(settings)
+        backups = list_backups(storage=storage)
+        if not backups:
+            return
+        newest = backups[0]
+        res = restore_backup(
+            backup_id=newest["backup_id"],
+            target_db_path=settings.sqlite_path,
+            storage=storage,
+            encryption_key=settings.demo_backup_encryption_key,
+            confirm=True,
+        )
+        logger.info("Auto-hydrated demo DB from backup %s (integrity=%s)", res["restored_backup_id"], res["integrity"])
+    except Exception as exc:
+        logger.warning("Demo DB auto-hydrate skipped: %s", type(exc).__name__)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         init_db(resolved_settings.sqlite_path)
+        _auto_hydrate_demo_db(resolved_settings)
         resolved_settings.audio_dir.mkdir(parents=True, exist_ok=True)
         resolved_settings.evidence_dir.mkdir(parents=True, exist_ok=True)
         resolved_settings.documents_dir.mkdir(parents=True, exist_ok=True)
