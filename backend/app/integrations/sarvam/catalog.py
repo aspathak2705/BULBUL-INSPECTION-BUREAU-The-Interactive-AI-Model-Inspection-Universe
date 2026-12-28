@@ -109,7 +109,7 @@ SARVAM_PRODUCT_CATALOG: List[ProductSpec] = [
     {
         "product_key": "dictate",
         "name": "Sarvam Dictate",
-        "model_id": "dictate-v2",
+        "model_id": "dictate-v1-2026-11-11",
         "division": "Dictate Division",
         "endpoint": "POST /v2/dictate",
         "sdk_method": "client.dictate.transcribe",

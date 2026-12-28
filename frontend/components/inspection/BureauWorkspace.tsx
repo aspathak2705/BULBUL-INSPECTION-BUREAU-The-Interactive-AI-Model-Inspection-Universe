@@ -110,6 +110,9 @@ export function BureauWorkspace() {
       setHeroMsg("Generating PDF dossier…");
       await generateCaseDossierPdf(created.id);
       await refreshHero();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("bureau:beacons-refresh"));
+      }
       setHeroMsg("Live showcase ready — play audio or download PDF below.");
     } catch (err) {
       setHeroErr(formatApiError(err, "Quick Demo failed."));

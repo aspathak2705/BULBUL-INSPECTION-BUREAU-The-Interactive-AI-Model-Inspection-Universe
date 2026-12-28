@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.integrations.sarvam.dubbing import DUBBING_SUPPORTED_TARGET_LANGUAGES
 from app.services.inspection.dubbing_service import DUBBING_RATE_INR_PER_MIN, DubbingService
@@ -13,12 +13,14 @@ phase_d_router = APIRouter(prefix="/api/v1/dubbing")
 
 
 class CreateDubbingJobRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     inspection_id: str = Field(..., min_length=4, max_length=100)
     target_language_codes: List[str] = Field(..., min_length=1, max_length=5)
     source_language_code: Optional[str] = Field(default=None, max_length=16)
     export_options: List[str] = Field(default_factory=lambda: ["audio"])
     voice_cloning: bool = True
-    register: Optional[str] = Field(default=None, max_length=32)
+    register_style: Optional[str] = Field(default=None, alias="register", max_length=32)
     pace_preset: Optional[str] = Field(default=None, max_length=16)
     case_id: Optional[str] = Field(default=None, max_length=100)
 
@@ -71,7 +73,7 @@ def create_dubbing_job(
             source_language_code=payload.source_language_code,
             export_options=payload.export_options,
             voice_cloning=payload.voice_cloning,
-            register=payload.register,
+            register=payload.register_style,
             pace_preset=payload.pace_preset,
             case_id=payload.case_id,
         )

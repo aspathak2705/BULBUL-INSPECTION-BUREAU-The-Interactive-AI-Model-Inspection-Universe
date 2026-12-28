@@ -95,10 +95,16 @@ export function PhaserGame() {
       }
     }
 
+    const onBeaconsRefresh = () => {
+      void syncBeaconStatuses(bridgeRef.current);
+    };
+    window.addEventListener("bureau:beacons-refresh", onBeaconsRefresh);
+
     mountGame();
 
     return () => {
       cancelled = true;
+      window.removeEventListener("bureau:beacons-refresh", onBeaconsRefresh);
       unsubHud();
       unsubOpen();
       bridge.clear();
