@@ -50,9 +50,11 @@ Built on a crisp nearest-neighbor **`66 × 36` tilemap (`2112 × 1152 px`)** ren
 
 ### Controls
 - **Move:** `WASD` or `Arrow Keys` (normalized diagonal movement)
+- **Run:** Hold `Shift`
 - **Interact / Advance Dialogue:** `E` or `Enter`
 - **Close Dialogue / Terminal:** `Esc` (restores exact player position and unlocks movement)
-- *Not implemented:* `Shift` running, `I` inventory, `M` map.
+- **Mobile:** On-screen touch D-pad and `E · Interact` button under `900px` viewport width
+- *Reactive World:* Floor beacons in front of department terminals update live (`green` completed · `crimson` failed · `brass` blocked · `teal` in progress) from real SQLite case verdicts.
 
 ### Departments & Coordinators (9 NPCs)
 
@@ -68,11 +70,13 @@ Built on a crisp nearest-neighbor **`66 × 36` tilemap (`2112 × 1152 px`)** ren
 | **Content Studio** | Far-East South · Framed Tatami | **Mayura Tanaka** | Multilingual audio dubbing (`POST /dubbing/jobs`) |
 | **Central Operations** | South-East Lower · Dark Walnut | **Director Takeshi Ono** | Case dossier aggregation, verdicts, Emotion Fade, cross-model chains, PDF export |
 
-**Sidebar Navigation (3 Divisions + Voice Inspector):**
-1. **FLAGSHIP DIVISION** — Bulbul V4 Pro direct verification terminal (`BulbulInspector`)
-2. **MULTI-PRODUCT INSPECTION ENGINE** — Product Registry, Saaras V4, Mayura & Sarvam-Translate, Central Authority (105B / Prism), Research Library (Vision)
+**Right Rail (Hero Card + Collapsible Drawers):**
+0. **HERO SHOWCASE CARD** — Above-the-fold active case verdict + `Download PDF` + `Open Dossier`, or 1-click **`Run Live Quick Demo (Real APIs)`** when DB is empty
+1. **FLAGSHIP DIVISION** — Bulbul V4 Pro TTS, real PCM `<canvas>` waveform visualizer, and inline audio playback (`BulbulInspector`)
+2. **MULTI-PRODUCT INSPECTION ENGINE** — Compact Product Registry cards, Saaras V4 with LCS word-level diff, Mayura & Sarvam-Translate (10 Indic languages), Central Authority (105B / Prism), Research Library (Vision)
 3. **CENTRAL INSPECTION AUTHORITY** — Case dossier, verdicts, Emotion Fade, Translation → Bulbul → Saaras chain, versioned PDF dossiers (`CentralAuthorityPanel`)
-4. **BUREAU VOICE INSPECTOR** — Live readiness monitor (`READY_FOR_CONNECT` / `BLOCKED`), 8 read-only tool endpoint inspector with one-click URL copy, and honest Samvaad session status (`VoiceAgentPanel`)
+4. **VOICE AGENT** — Official `@sarvam/voice-agents-embed@1.0.0` launcher (memory-only temporary session key) + 8 bearer-auth-protected read-only tool endpoints (`VoiceAgentPanel`)
+5. **SARVAM BETA FEEDBACK** — 1-click **`Run Live Beta Stress Probe`** across 5 real models + copyable Markdown report for the Sarvam team (`BetaFeedbackCard`)
 
 ---
 
@@ -93,10 +97,10 @@ All 10 implemented products call real Sarvam endpoints via **`sarvamai==0.1.54a1
 | 5 | **Sarvam 105B** | `sarvam-105b` (`POST /v2/chat/completions`) | Evidence analysis in Central Authority & Token Factory baseline | Persisted inspection evidence → Structured summary/findings | `product_executions`, linked evidence IDs | `LIVE_VERIFIED` (4 succeeded) |
 | 6 | **Sarvam Prism** | `sarvam-prism` (`POST /v2/systemone`) | Structured verdict classification in Central Authority | Inspection evidence → `PASS`/`WARNING`/`FAILURE`/`INCONCLUSIVE` + probabilities | `product_executions` (disclaimer attached) | `LIVE_VERIFIED` (1 succeeded) |
 | 7 | **Sarvam Vision** | `sarvam-vision-v1` (`POST /doc-ai/v1/job/parse`) | Document AI parsing in Document Intelligence & Research Library | PDF/PNG/JPEG (≤10 MB) → Pages, blocks, text, extracted phrases | `document_artifacts`, `product_executions`, stored doc | `LIVE_VERIFIED` (2 succeeded) |
-| 8 | **Sarvam Dictate** | API returned `dictate-v1-2026-11-11` (`dictate-v2` fallback in catalog) · `POST /v2/dictate` | Clean dictation vs Saaras V4 in Dictate Division | Bulbul WAV or uploaded clip → Clean text + Saaras agreement | `product_executions`, JSON evidence | `LIVE_VERIFIED` (1 succeeded) |
-| 9 | **Token Factory** | `qwen38-27b` (`POST /v2/chat/completions`; catalog also lists `gemma4`, `glm5.3-flash`) | Open-weight model benchmarks vs `sarvam-105b` in Token Factory Lab | Controlled prompt + model ID → Output, latency, side-by-side diff | `product_executions`, benchmark comparison | `LIVE_VERIFIED` (1 succeeded) |
+| 8 | **Sarvam Dictate** | `dictate-v1-2026-11-11` (`POST /v2/dictate`) | Clean dictation vs Saaras V4 in Dictate Division | Bulbul WAV or uploaded clip → Clean text + Saaras agreement | `product_executions`, JSON evidence | `LIVE_VERIFIED` (1 succeeded) |
+| 9 | **Token Factory** | `qwen38-27b`, `gemma4`, `glm5.3-flash`, `deepseekv4.1-flash-1017` (`POST /v2/chat/completions`) | Deterministic head-to-head duels & 3-prompt suite vs `sarvam-105b` | Controlled prompt + model ID → Output, latency, `WIN`/`LOSS`/`DRAW`/`INCONCLUSIVE` | `product_executions`, benchmark comparison | `LIVE_VERIFIED` (1 succeeded) |
 | 10 | **Content Studio (Dubbing)** | `dubbing-api` (`POST /dubbing/jobs`) | Multilingual evidence dubbing in Content Studio | Saved Bulbul WAV + target langs → Dubbed WAV export | `dubbing_jobs`, `product_executions`, exported WAV | `LIVE_VERIFIED` (1 succeeded, 1 failed) |
-| 11 | **Voice Agents (Samvaad)** | `samvaad-voice-agent` (Dashboard Agent + 8 read-only tool routes) | Read-only Bureau query tools (`list_cases`, `get_case_details`, `list_inspections`, `get_inspection_details`, `compare_inspections`, `get_document_evidence`, `get_product_execution`, `list_dubbing_jobs`) | Bearer-auth GET queries → Real SQLite JSON records | Tool endpoints verified `401` on missing/bad token; no live cloud session yet | `READY_FOR_CONNECT` / `BLOCKED` |
+| 11 | **Voice Agents (Samvaad)** | `samvaad-voice-agent` (`@sarvam/voice-agents-embed@1.0.0` + 8 read-only tool routes) | Browser voice widget launcher (memory-only key) + 8 read-only Bureau query tools | Bearer-auth GET queries → Real SQLite JSON records | Tool endpoints verified `401` on missing/bad token; SDK integrated | `READY_FOR_CONNECT` |
 
 > **Language Coverage Note:**
 > - **Translation (`mayura:v1` / `sarvam-translate:v1`):** All 10 Indian languages verified in local SQLite (`bn-IN`, `gu-IN`, `hi-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `od-IN`, `pa-IN`, `ta-IN`, `te-IN`).
